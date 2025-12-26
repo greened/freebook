@@ -1,10 +1,8 @@
 getbookdir = $(subst ${SRCDIR}/,,$(call curdir,$(1)))
 
-varincsname = $(addsuffix _VAR_INCS,$(subst /,_,$(subst -,_,$(subst .,_,$(1)))))
+scoredepsname = $(addsuffix _SCORE_DEPS,$(call varname,$(1)))
 
-scoreincsname = $(addsuffix _SCORE_INCS,$(subst /,_,$(subst -,_,$(subst .,_,$(1)))))
-
-scoredepsname = $(addsuffix _SCORE_DEPS,$(subst /,_,$(subst -,_,$(subst .,_,$(1)))))
+bookscoresname = $(addsuffix _SCORES,$(call varname,$(1)))
 
 # Generate a rule to build a book of songs.
 #
@@ -18,26 +16,19 @@ scoredepsname = $(addsuffix _SCORE_DEPS,$(subst /,_,$(subst -,_,$(subst .,_,$(1)
 # specify files needed to build the book.  Variable names are generated with
 # calls to the dependencies functions defined above:
 #
-#   varincsname - Get the name of the variable to contain includes defining
-#                 variables needed for the score; these are included outside
-#                 each \bookpart, immediately before it
-#
-#   scoreincsname - Get the name of the variable to contain includes defining
-#                   score elements needed inside the \bookpart portion of the
-#                   score
-#
 #   scoredepsname - Get the name of the variable to define additional score
-#                   dependencies not listed in varincsname or scoreincsname
+#                   dependencies.
 #
 # Each book's book.mk defines a variable a score's chart.mk may modify to
 # include itself in the book.
 define build_book_rule =
-  VARINCS = $$(foreach score,$${$(3)},$${$$(call varincsname,$${score})})
-  $$(info VARINCS = $${VARINCS})
-  SCOREINCS = $$(foreach score,$${$(3)},$${$$(call scoreincsname,$${score})})
-  $$(info SCOREINCS = $${SCOREINCS})
-  SCOREDEPS = $$(foreach score,$${$(3)},$${$$(call scoredepsname,$${score})})
-  $$(info SCOREDEPS = $${SCOREDEPS})
+  # Construct a variable to hold the list of scores to include
+  $$(eval $$(call bookscoresname,$(2)) = $${$(3)})
+  $$(info $$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
+
+  # Construct a variable to hold the list of score dependencies
+  $$(eval $$(call scoredepsname,$(2)) = $$(foreach score,$${$(3)},$${$$(call scoredepsname,$${score})}))
+  $$(info $$(call scoredepsname,$(2)) = $${$$(call scoredepsname,$(2))})
 
   # Rule to generate the book PDF
   $${BUILDDIR}/$(1)/$(2)/$(2).pdf: \
@@ -47,69 +38,24 @@ define build_book_rule =
   # Rule to generate the book tex
   $${BUILDDIR}/$(1)/$(2)/$(2).tex: \
       $${SRCDIR}/$(1)/$(2).lytex \
-      $$(addprefix $${BUILDDIR}/$(1)/, $(2).ly) \
+      $$(addprefix $${BUILDDIR}/$(1)/,$(2).ly) \
       $$(addprefix $${SRCDIR}/$(1)/,$(2)-start.ly book.mk) \
-      $$(addprefix $${SRCDIR}/,$${$(3)} $${$${SCOREDEPS}} \
-                   $${$${VARINCS}} $${$${SCOREINCS}} $(4)) \
+      $$(addprefix $${SRCDIR}/,$${$(3)} $${$$(bookscoredepsname $(2))} $(4)) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
       $${ROOTDIR}/Makefile | $${BUILDDIR}/$(1)
 	lilypond-book -I $${SRCDIR}/$(1) -I $${SRCDIR} -I $${SRCDIR}/books/common --pdf -o $$(dir $$@) $$<
 
   # Rule to generate the book lilypond-book input
-  #
-  # Generates a file with the follownig structure:
-  #
-  # \include <book>-start.ly
-  #
-  # For each score
-  # \include <score var includes>
-  # <score bookpark name> = \bookpart {
-  #   \include <score score includes>
-  # }
-  #
-  # \book {
-  #   For each score
-  #   \bookpart { \<score bookpart name> }
-  # }
   $${BUILDDIR}/$(1)/$(2).ly: \
+      $${SRCDIR}/books/common/templates/book.ly.jinja \
       $${BUILDDIR}/$(1)/$(2).ly.d \
+      $$(addsuffix .varincs.txt,$$(addprefix $${BUILDDIR}/,$${$$(call bookscoresname,$(2))})) \
+      $$(addsuffix .scoreincs.txt,$$(addprefix $${BUILDDIR}/,$${$$(call bookscoresname,$(2))})) \
       $$(addprefix $${SRCDIR}/$(1)/,$(2)-start.ly) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) \
+      $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
-	@echo \\\\version \"2.24.4\" > $$@
-	@echo >> $$@
-	@echo \\include \"$(2)-start.ly\" >> $$@
-	@$$(foreach score,$${$(3)},$$(call varincsname,$${score})="$${$$(call varincsname,$${score})}"; ) \
-	$$(foreach score,$${$(3)},$$(call scoreincsname,$${score})="$${$$(call scoreincsname,$${score})}"; ) \
-	for score in $${$(3)}; do \
-	  echo "Adding score $$$${score}"; \
-	  echo >> $$@; \
-	  varincs_name=$$$$(echo $$$${score}_VAR_INCS | tr '/.-' '___'); \
-	  echo varincs_name = $$$${varincs_name}; \
-	  eval varincs="\$$$${$$$${varincs_name}}"; \
-	  echo varincs = $$$${varincs}; \
-	  for varinc in $$$${varincs}; do \
-	    echo \\include \"$$$${varinc}\" >> $$@; \
-	  done; \
-	  bookpart_name=$$$$(echo $$$${score}_BOOKPART | tr '/.-' '___'); \
-	  echo $$$${bookpart_name} = \\\\bookpart { >> $$@; \
-	  scoreincs_name=$$$$(echo $$$${score}_SCORE_INCS | tr '/.-' '___'); \
-	  echo scoreincs_name = $$$${scoreincs_name}; \
-	  eval scoreincs="\$$$${$$$${scoreincs_name}}"; \
-	  echo scoreincs = $$$${scoreincs}; \
-	  for scoreinc in $$$${scoreincs}; do \
-	    echo '  \include' '"'$$$${scoreinc}'"' >> $$@; \
-	  done; \
-	  echo } >> $$@; \
-	done
-	@echo >> $$@
-	@echo \\\\book { >> $$@
-	@for score in $${$(3)}; do \
-          echo >> $$@; \
-	  bookpart_name=$$$$(echo $$$${score}_BOOKPART | tr '/.-' '___'); \
-	  echo '  \\bookpart' { '\\'$$$${bookpart_name} } >> $$@; \
-	done
-	@echo } >>$$@
+	./tools/renderbook.py $$< --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookdir "$(1)" --bookname "$(2)" --scores $${$(3)}
 
   $${BUILDDIR}/$(1)/$(2).ly.d: \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) | $${BUILDDIR}/$(1)
@@ -119,4 +65,27 @@ define build_book_rule =
 	fi
 
   TARGETS += $${BUILDDIR}/$(1)/$(2)/$(2).pdf
+endef
+
+# Generate a rule to build a file containing variable definition files to
+# include.  These are included before each song's score.
+#
+# Args:
+#  1 - Path below SRCDIR to the song score
+#  2 - List of files to include
+define build_varincs_rule
+  $${BUILDDIR}/$(1).varincs.txt: | $${BUILDDIR}/$(dir $(1))
+	@touch $$@
+	$$(foreach varinc,$(2),@echo "$${varinc}" >> $$@; )
+endef
+
+# Generate a rule to build a file containing score files to include.
+#
+# Args:
+#  1 - Path below SRCDIR to the song score
+#  2 - List of files to include
+define build_scoreincs_rule
+  $${BUILDDIR}/$(1).scoreincs.txt: | $${BUILDDIR}/$(dir $(1))
+	@touch $$@
+	$$(foreach varinc,$(2),@echo "$${varinc}" >> $$@; )
 endef

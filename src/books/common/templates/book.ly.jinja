@@ -1,0 +1,21 @@
+\version "2.24.4"
+
+\include "{{bookname}}-start.ly"
+
+{% for score in scores %}
+  {%- for varinc in varincs[score] -%}
+    \include "{{varinc}}"
+  {%- endfor %}
+
+{{bookpart_name[score]}} = \bookpart {
+    {% for scoreinc in scoreincs[score] -%}
+  \include "{{scoreinc}}"
+    {%- endfor %}
+}
+{% endfor %}
+
+\book {
+{% for score in scores %}
+  \bookpart { \{{bookpart_name[score]}} }
+{% endfor %}
+}

@@ -17,18 +17,18 @@ SCORE_INCS := leadsheet-score.ly
 VAR_INCS := leadsheet-vars.ly
 SCORE_DEPS := ${COMMON_DEPS}
 
+# Rules to create standalone charts
 $(eval $(call build_init_rule,${SCOREDIR}))
 $(eval $(call build_score_rule,${SCOREDIR},leadsheet-chart,${CHART_DEPS}))
 
-# Define variables to include the score in a book
-SCOREINCS_NAME = $(call scoreincsname,${SCOREDIR}/${SCORE})
-${SCOREINCS_NAME} = $(addprefix ${SCOREDIR}/,${SCORE_INCS})
+# Rules to include the chart in books.
 
-VARINCS_NAME = $(call varincsname,${SCOREDIR}/${SCORE})
-${VARINCS_NAME} = $(addprefix ${SCOREDIR}/,${VAR_INCS})
+$(eval $(call build_varincs_rule,${SCOREDIR}/${SCORE},${VAR_INCS}))
+$(eval $(call build_scoreincs_rule,${SCOREDIR}/${SCORE},${SCORE_INCS}))
 
-SCOREDEPS_NAME = $(call scoredepsname,${SCOERDIR}/${SCORE})
-${SCOREDEPS_NAME} = $(addprefix ${SCOREDIR}/,${SCORE_DEPS})
+# Define variables to hold book dependencies
+SCOREDEPS_NAME = $(call scoredepsname,${SCOREDIR}/${SCORE})
+$(eval ${SCOREDEPS_NAME} = $(addprefix ${SCOREDIR}/,${SCORE_DEPS}))
 
-# Add chart to bokos
+# Add chart to books
 DAVID_W_LITTLEFIELD_BOOK_D_SCORES += ${SCOREDIR}/${SCORE}
