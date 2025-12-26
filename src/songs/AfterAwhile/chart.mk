@@ -7,7 +7,7 @@ SCORE := leadsheet-score.ly
 CHART := leadsheet-chart.ly
 TITLE := leadsheet-title.ly
 
-COMMON_DEPS := ${TITLE} ${LEAD} ${MELODY} ${CHORDS} charts.mk
+COMMON_DEPS := ${TITLE} ${LEAD} ${MELODY} ${CHORDS} chart.mk
 
 # Variables to build the standalone chart
 CHART_DEPS := ${COMMON_DEPS} ${CHART}

@@ -1,6 +1,9 @@
-include utils.mk
+include make/utils.mk
+include make/charts.mk
+include make/books.mk
 
-ROOTDIR := $(call curdir,${MAKEFILE_LIST})
+ROOTDIR := $(call curdir,$(firstword ${MAKEFILE_LIST}))
+
 SRCDIR := ${ROOTDIR}/src
 BUILDDIR := ${ROOTDIR}/build
 
@@ -8,10 +11,10 @@ BUILDDIR := ${ROOTDIR}/build
 
 TARGETS =
 
-include $(shell find . -type f -name 'charts.mk' -print)
+include $(shell find . -type f -name 'chart.mk' -print)
 include $(shell find . -type f -name 'book.mk' -print)
 
-all: ${TARGETS} ${BUILDDIR}
+all: ${TARGETS} | ${BUILDDIR}
 
 ${BUILDDIR}:
 	mkdir -p $@
