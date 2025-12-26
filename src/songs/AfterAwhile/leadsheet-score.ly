@@ -1,26 +1,3 @@
-\version "2.24.4"
-
-#(set-global-staff-size 18)
-
-%\include "jazzchords.ily"
-\include "lilyjazz.ily"
-\include "jazzextras.ily"
-
-\language "english"
-
-\paper {
-  #(set-paper-size "letter")
-  indent = 0\mm
-  between-system-space = 2.5\cm
-  between-system-padding = #0
-  %%set to ##t if your score is less than one page:
-  ragged-last-bottom = ##t
-  ragged-bottom = ##f
-  markup-system-spacing = #'((basic-distance . 23)
-                             (minimum-distance . 8)
-                             (padding . 1))
-}
-
 title = #"After Awhile"
 source = #"Transcribed from Goodman recording"
 composer = #"Bud Freeman & Benny Goodman"
@@ -41,7 +18,6 @@ songtitle = \markup {
             \concat { " " #recordingone }
             \concat { " " #recordingtwo }
           }
-         %\fontsize #1 \lower #6 \rotate #7 \concat { " " #meter }
           \lower #8 \center-column {
             \fontsize #8
               \override #'(offset . 7)
@@ -55,7 +31,6 @@ songtitle = \markup {
           }
         }
         \fontsize #1 \concat { " " \note {4} #UP " = 128" }
-
       }
       }
       s
@@ -79,7 +54,7 @@ songtitle = \markup {
   tagline = ##f
 }
 
-\include "leadsheet.ly"
+\include "melody.ly"
 \include "chords.ly"
 
 \score {
