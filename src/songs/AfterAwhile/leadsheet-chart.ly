@@ -21,4 +21,20 @@
                              (padding . 1))
 }
 
-\include "leadsheet-score.ly"
+\include "leadsheet-vars.ly"
+
+\header {
+  title = \songtitle
+  copyright = #frombook
+  tagline = ##f
+}
+
+\score {
+  <<
+    \new ChordNames {
+      % \set chordChanges = ##t
+      \chord_music
+    }
+    \melody
+  >>
+}

@@ -1,0 +1,32 @@
+\documentclass[letterpaper, openany]{book}
+\usepackage[twoside, bindingoffset=0mm, margin=1in]{geometry}
+\usepackage{titlesec}
+\usepackage[T1]{fontenc}
+%\usepackage{fontspec}
+
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries}{\thechapter.}{1em}{\Huge}
+\titlespacing*{\chapter}{0pt}{-19pt}{0pt}
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\begin{document}
+
+\input{coverpage.tex}
+
+\input{introduction.tex}
+
+\input{../../common/about.tex}
+
+\input{../../common/freebook.tex}
+
+\input{preface.tex}
+
+\newgeometry{margin=0in}
+
+\chapter*{}
+
+\lilypondfile[noindent]{../../../../build/books/DavidWLittlefield/BookD/book.ly}
+
+\end{document}

@@ -8,7 +8,8 @@ BUILDDIR := ${ROOTDIR}/build
 
 TARGETS =
 
-include $(shell find . -type f -name '*.mk' -print)
+include $(shell find . -type f -name 'charts.mk' -print)
+include $(shell find . -type f -name 'book.mk' -print)
 
 all: ${TARGETS} ${BUILDDIR}
 
