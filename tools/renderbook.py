@@ -27,6 +27,9 @@ def parse_args():
         '--bookname', required=True, help='The base name of the book'
     )
     parser.add_argument(
+        '--bookheader', required=True, help='File containing the book header'
+    )
+    parser.add_argument(
         '--scores', nargs='+', help='Paths under srcdir to scores to include'
     )
 
@@ -58,6 +61,7 @@ def main():
 
     context = {
         'bookname': args.bookname,
+        'bookheader': args.bookheader,
         'scores': args.scores,
         'varincs': {
             score: varincs(score, args.srcdir, args.builddir)

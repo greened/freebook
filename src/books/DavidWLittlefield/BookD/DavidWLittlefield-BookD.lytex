@@ -2,7 +2,6 @@
 \usepackage[twoside, bindingoffset=0mm, margin=1in]{geometry}
 \usepackage{titlesec}
 \usepackage[T1]{fontenc}
-%\usepackage{fontspec}
 
 \titleformat{\chapter}[block]
   {\normalfont\huge\bfseries}{\thechapter.}{1em}{\Huge}
@@ -27,6 +26,6 @@
 
 \chapter*{}
 
-\lilypondfile[noindent]{../../../../build/books/DavidWLittlefield/BookD/book.ly}
+\lilypondfile[noindent]{../../../../build/books/DavidWLittlefield/BookD/DavidWLittlefield-BookD.ly}
 
 \end{document}

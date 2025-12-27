@@ -4,13 +4,19 @@ scoredepsname = $(addsuffix _SCORE_DEPS,$(call varname,$(1)))
 
 bookscoresname = $(addsuffix _SCORES,$(call varname,$(1)))
 
+booktexname = $(addsuffix _TEX,$(call varname,$(1)))
+
+bookpdfname = $(addsuffix _PDF,$(call varname,$(1)))
+
 # Generate a rule to build a book of songs.
 #
 # Args:
 #  1 - Path below SRCDIR to the book
 #  2 - Basename of the book to build (e.g. book to make book.pdf)
-#  3 - Variable name containing the list of scores to build
-#  4 - List of book dependencies
+#  3 - File containing the book LaTeX source (.lytex)
+#  4 - File containing the book header (without path)
+#  5 - Variable name containing the list of scores to build
+#  6 - List of book dependencies
 #
 # In addition to passed args, each score's chart.mk should define variables to
 # specify files needed to build the book.  Variable names are generated with
@@ -23,24 +29,34 @@ bookscoresname = $(addsuffix _SCORES,$(call varname,$(1)))
 # include itself in the book.
 define build_book_rule =
   # Construct a variable to hold the list of scores to include
-  $$(eval $$(call bookscoresname,$(2)) = $${$(3)})
+  $$(eval $$(call bookscoresname,$(2)) = $${$(5)})
   $$(info $$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
 
   # Construct a variable to hold the list of score dependencies
-  $$(eval $$(call scoredepsname,$(2)) = $$(foreach score,$${$(3)},$${$$(call scoredepsname,$${score})}))
+  $$(eval $$(call scoredepsname,$(2)) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
   $$(info $$(call scoredepsname,$(2)) = $${$$(call scoredepsname,$(2))})
 
+  # Construct a variable to hold the name of the generated LaTeX file
+  # liypond-book generates a .tex with the same base name as its input.
+  $$(eval $$(call booktexname,$(2)) = $$(addsuffix .tex,$$(basename $(3))))
+  $$(info $$(call booktexname,$(2)) = $${$$(call booktexname,$(2))})
+
+  # Construct a variable to hold the name of the generated PDF file
+  # pdflatex generates a .pdf with the same base name as its input.
+  $$(eval $$(call bookpdfname,$(2)) = $$(addsuffix .pdf,$$(basename $(3))))
+  $$(info $$(call bookpdfname,$(2)) = $${$$(call bookpdfname,$(2))})
+
   # Rule to generate the book PDF
-  $${BUILDDIR}/$(1)/$(2)/$(2).pdf: \
-      $${BUILDDIR}/$(1)/$(2)/$(2).tex | $${BUILDDIR}/$(1)
+  $${BUILDDIR}/$(1)/$(2)/$${$$(call bookpdfname,$(2))}: \
+      $${BUILDDIR}/$(1)/$(2)/$${$$(call booktexname,$(2))} | $${BUILDDIR}/$(1)
 	pdflatex -interaction=nonstopmode -file-line-error -halt-on-error -output-directory $$(dir $$@) $$<
 
   # Rule to generate the book tex
-  $${BUILDDIR}/$(1)/$(2)/$(2).tex: \
-      $${SRCDIR}/$(1)/$(2).lytex \
+  $${BUILDDIR}/$(1)/$(2)/$${$$(call booktexname,$(2))}: \
+      $${SRCDIR}/$(1)/$(3) \
       $$(addprefix $${BUILDDIR}/$(1)/,$(2).ly) \
-      $$(addprefix $${SRCDIR}/$(1)/,$(2)-start.ly book.mk) \
-      $$(addprefix $${SRCDIR}/,$${$(3)} $${$$(bookscoredepsname $(2))} $(4)) \
+      $$(addprefix $${SRCDIR}/$(1)/,$(4) book.mk) \
+      $$(addprefix $${SRCDIR}/,$${$(5)} $${$$(bookscoredepsname $(2))} $(6)) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
       $${ROOTDIR}/Makefile | $${BUILDDIR}/$(1)
 	lilypond-book -I $${SRCDIR}/$(1) -I $${SRCDIR} -I $${SRCDIR}/books/common --pdf -o $$(dir $$@) $$<
@@ -51,11 +67,11 @@ define build_book_rule =
       $${BUILDDIR}/$(1)/$(2).ly.d \
       $$(addsuffix .varincs.txt,$$(addprefix $${BUILDDIR}/,$${$$(call bookscoresname,$(2))})) \
       $$(addsuffix .scoreincs.txt,$$(addprefix $${BUILDDIR}/,$${$$(call bookscoresname,$(2))})) \
-      $$(addprefix $${SRCDIR}/$(1)/,$(2)-start.ly) \
+      $$(addprefix $${SRCDIR}/$(1)/,$(3)) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) \
       $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
-	./tools/renderbook.py $$< --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookdir "$(1)" --bookname "$(2)" --scores $${$(3)}
+	./tools/renderbook.py $$< --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookdir "$(1)" --bookname "$(2)" --bookheader "$(4)" --scores $${$(5)}
 
   $${BUILDDIR}/$(1)/$(2).ly.d: \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) | $${BUILDDIR}/$(1)
@@ -64,7 +80,7 @@ define build_book_rule =
 	  mv $$@.tmp $$@ ; \
 	fi
 
-  TARGETS += $${BUILDDIR}/$(1)/$(2)/$(2).pdf
+  TARGETS += $${BUILDDIR}/$(1)/$(2)/$${$$(call bookpdfname,$(2))}
 endef
 
 # Generate a rule to build a file containing variable definition files to
