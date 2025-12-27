@@ -8,7 +8,7 @@ booktexname = $(addsuffix _TEX,$(call varname,$(1)))
 
 bookpdfname = $(addsuffix _PDF,$(call varname,$(1)))
 
-# Generate a rule to build a book of songs.
+# Generate a rule to build a book of songs using lilypond-book.
 #
 # Args:
 #  1 - Path below SRCDIR to the book
@@ -27,7 +27,7 @@ bookpdfname = $(addsuffix _PDF,$(call varname,$(1)))
 #
 # Each book's book.mk defines a variable a score's chart.mk may modify to
 # include itself in the book.
-define build_book_rule =
+define build_lilypond_book_book_rule =
   # Construct a variable to hold the list of scores to include
   $$(eval $$(call bookscoresname,$(2)) = $${$(5)})
   $$(info $$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})

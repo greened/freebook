@@ -7,8 +7,8 @@ BOOKDEPS := $(addprefix books/common/,$(COMMONDEPS)) $(addprefix ${BOOKDIR}/,${L
 
 BOOKNAME := DavidWLittlefield-BookD
 
-LYTEX := ${BOOKNAME}.lytex
+LYTEX := ${BOOKNAME}-lb.lytex
 BOOKHEADER := ${BOOKNAME}-header.ly
 
 $(eval $(call build_init_rule,${BOOKDIR}))
-$(eval $(call build_book_rule,${BOOKDIR},${BOOKNAME},${LYTEX},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${BOOKDEPS}))
+$(eval $(call build_lilypond_book_book_rule,${BOOKDIR},${BOOKNAME},${LYTEX},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${BOOKDEPS}))
