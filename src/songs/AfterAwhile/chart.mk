@@ -20,7 +20,7 @@ CHART_DEPS := ${COMMON_DEPS} ${CHART_INCS} ${CHART}
 
 # Variables to build the book score
 SCORE_INCS := leadsheet-score.ly
-VAR_INCS := leadsheet-vars.ly
+VAR_INCS := leadsheet-vars.ly staff.ly
 SCORE_DEPS := ${COMMON_DEPS}
 
 CHARTNAME := AfterAwhile

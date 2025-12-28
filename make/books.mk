@@ -186,7 +186,7 @@ endef
 define build_varincs_rule
   $${BUILDDIR}/$(1).varincs.txt: | $${BUILDDIR}/$(dir $(1))
 	@touch $$@
-	$$(foreach varinc,$(2),@echo "$${varinc}" >> $$@; )
+	@$$(foreach varinc,$(2),echo "$${varinc}" >> $$@; )
 endef
 
 # Generate a rule to build a file containing score files to include.
@@ -197,5 +197,5 @@ endef
 define build_scoreincs_rule
   $${BUILDDIR}/$(1).scoreincs.txt: | $${BUILDDIR}/$(dir $(1))
 	@touch $$@
-	$$(foreach varinc,$(2),@echo "$${varinc}" >> $$@; )
+	@$$(foreach scoreinc,$(2),echo "$${scoreinc}" >> $$@; )
 endef

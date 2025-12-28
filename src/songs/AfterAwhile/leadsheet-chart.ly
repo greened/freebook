@@ -17,6 +17,7 @@
 }
 
 \include "leadsheet-vars.ly"
+\include "staff.ly"
 
 \header {
   title = \songtitle
@@ -25,11 +26,5 @@
 }
 
 \score {
-  <<
-    \new ChordNames {
-      % \set chordChanges = ##t
-      \chord_music
-    }
-    \melody
-  >>
+  \staffmusic
 }
