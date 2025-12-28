@@ -29,49 +29,132 @@ bookpdfname = $(addsuffix _PDF,$(call varname,$(1)))
 # include itself in the book.
 define build_lilypond_book_book_rule =
   # Construct a variable to hold the list of scores to include
-  $$(eval $$(call bookscoresname,$(2)) = $${$(5)})
-  $$(info $$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
+  $$(eval $$(call bookscoresname,$(2)-lb) = $${$(5)})
+  $$(info $$(call bookscoresname,$(2)-lb) = $${$$(call bookscoresname,$(2)-lb)})
 
   # Construct a variable to hold the list of score dependencies
-  $$(eval $$(call scoredepsname,$(2)) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
-  $$(info $$(call scoredepsname,$(2)) = $${$$(call scoredepsname,$(2))})
+  $$(eval $$(call scoredepsname,$(2)-lb) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
+  $$(info $$(call scoredepsname,$(2)-lb) = $${$$(call scoredepsname,$(2)-lb)})
 
   # Construct a variable to hold the name of the generated LaTeX file
   # liypond-book generates a .tex with the same base name as its input.
-  $$(eval $$(call booktexname,$(2)) = $$(addsuffix .tex,$$(basename $(3))))
-  $$(info $$(call booktexname,$(2)) = $${$$(call booktexname,$(2))})
+  $$(eval $$(call booktexname,$(2)-lb) = $$(addsuffix .tex,$$(basename $(3))))
+  $$(info $$(call booktexname,$(2)-lb) = $${$$(call booktexname,$(2)-lb)})
 
   # Construct a variable to hold the name of the generated PDF file
   # pdflatex generates a .pdf with the same base name as its input.
-  $$(eval $$(call bookpdfname,$(2)) = $$(addsuffix .pdf,$$(basename $(3))))
-  $$(info $$(call bookpdfname,$(2)) = $${$$(call bookpdfname,$(2))})
+  $$(eval $$(call bookpdfname,$(2)-lb) = $$(addsuffix .pdf,$$(basename $(3))))
+  $$(info $$(call bookpdfname,$(2)-lb) = $${$$(call bookpdfname,$(2)-lb)})
 
   # Rule to generate the book PDF
-  $${BUILDDIR}/$(1)/$(2)/$${$$(call bookpdfname,$(2))}: \
-      $${BUILDDIR}/$(1)/$(2)/$${$$(call booktexname,$(2))} | $${BUILDDIR}/$(1)
+  $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call bookpdfname,$(2)-lb)}: \
+      $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call booktexname,$(2)-lb)} | $${BUILDDIR}/$(1)
 	pdflatex -interaction=nonstopmode -file-line-error -halt-on-error -output-directory $$(dir $$@) $$<
 
   # Rule to generate the book tex
-  $${BUILDDIR}/$(1)/$(2)/$${$$(call booktexname,$(2))}: \
+  $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call booktexname,$(2)-lb)}: \
       $${SRCDIR}/$(1)/$(3) \
       $$(addprefix $${BUILDDIR}/$(1)/,$(2).ly) \
       $$(addprefix $${SRCDIR}/$(1)/,$(4) book.mk) \
-      $$(addprefix $${SRCDIR}/,$${$(5)} $${$$(bookscoredepsname $(2))} $(6)) \
+      $$(addprefix $${SRCDIR}/,$${$(5)} $${$$(bookscoredepsname $(2)-lb)} $(6)) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
       $${ROOTDIR}/Makefile | $${BUILDDIR}/$(1)
 	lilypond-book -I $${SRCDIR}/$(1) -I $${SRCDIR} -I $${SRCDIR}/books/common --pdf -o $$(dir $$@) $$<
 
-  # Rule to generate the book lilypond-book input
+  TARGETS += $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call bookpdfname,$(2)-lb)}
+endef
+
+# Generate a rule to build a book of songs using lyluatex.
+#
+# Args:
+#  1 - Path below SRCDIR to the book
+#  2 - Basename of the book to build (e.g. book to make book.pdf)
+#  3 - File containing the book LaTeX source (.lytex)
+#  4 - File containing the book header (without path)
+#  5 - Variable name containing the list of scores to build
+#  6 - List of book dependencies
+#
+# In addition to passed args, each score's chart.mk should define variables to
+# specify files needed to build the book.  Variable names are generated with
+# calls to the dependencies functions defined above:
+#
+#   scoredepsname - Get the name of the variable to define additional score
+#                   dependencies.
+#
+# Each book's book.mk defines a variable a score's chart.mk may modify to
+# include itself in the book.
+define build_lyluatex_book_rule =
+  # Construct a variable to hold the list of scores to include
+  $$(eval $$(call bookscoresname,$(2)-lylua) = $${$(5)})
+  $$(info $$(call bookscoresname,$(2)-lylua) = $${$$(call bookscoresname,$(2)-lylua)})
+
+  # Construct a variable to hold the list of score dependencies
+  $$(eval $$(call scoredepsname,$(2)-lylua) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
+  $$(info $$(call scoredepsname,$(2)-lylua) = $${$$(call scoredepsname,$(2)-lylua)})
+
+  # Construct a variable to hold the name of the generated PDF file
+  # pdflatex generates a .pdf with the same base name as its input.
+  $$(eval $$(call bookpdfname,$(2)-lylua) = $$(addsuffix .pdf,$$(basename $(3))))
+  $$(info $$(call bookpdfname,$(2)-lylua) = $${$$(call bookpdfname,$(2)-lylua)})
+
+  # Rule to generate the book PDF
+  #
+  # Old versions of lyluatex don't properly support --output-dir so cd to the
+  # build directory first.
+  #
+  # For some reason (lyluatex?) lualatex doesn't pick up input files correctly.
+  # So set TEXINPUTS to point to sources.
+  $${BUILDDIR}/$(1)/$(2)-lylua/$${$$(call bookpdfname,$(2)-lylua)}: \
+      $${SRCDIR}/$(1)/$(3) \
+      $$(addprefix $${BUILDDIR}/$(1)/,$(2).ly) \
+      $$(addprefix $${SRCDIR}/$(1)/,$(4) book.mk) \
+      $$(addprefix $${SRCDIR}/,$${$(5)} $${$$(bookscoredepsname $(2)-lylua)} $(6)) \
+      $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
+      $${ROOTDIR}/Makefile | $${BUILDDIR}/$(1) $${BUILDDIR}/$(1)/$(2)-lylua
+	(\
+	  cd $${BUILDDIR}/$(1)/$(2)-lylua && \
+	  env TEXINPUTS='$${SRCDIR}/$(1):$${SRCDIR}/books:$${BUILDDIR}/$(1):' lualatex --shell-escape --interaction=nonstopmode --file-line-error --halt-on-error $$< \
+	)
+
+  $${BUILDDIR}/$(1)/$(2)-lylua:
+	mkdir -p $$@
+
+  TARGETS += $${BUILDDIR}/$(1)/$(2)-lylua/$${$$(call bookpdfname,$(2)-lylua)}
+endef
+
+# Generate a rule to build a book lilypond containing all scores.
+#
+# Args:
+#  1 - Path below SRCDIR to the book
+#  2 - Basename of the book to build (e.g. book to make book.ly)
+#  3 - File containing the book header (without path)
+#  4 - Variable name containing the list of scores to build
+#
+# In addition to passed args, each score's chart.mk should define variables to
+# specify files needed to build the book.  Variable names are generated with
+# calls to the dependencies functions defined above:
+#
+#   scoredepsname - Get the name of the variable to define additional score
+#                   dependencies.
+#
+# Each book's book.mk defines a variable a score's chart.mk may modify to
+# include itself in the book.
+define build_book_ly_rule =
+  # Construct a variable to hold the list of scores to include
+  $$(eval $$(call bookscoresname,$(2)) = $${$(4)})
+  $$(info $$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
+
+  # Rule to generate the book lilypond input
   $${BUILDDIR}/$(1)/$(2).ly: \
       $${SRCDIR}/books/common/templates/book.ly.jinja \
       $${BUILDDIR}/$(1)/$(2).ly.d \
       $$(addsuffix .varincs.txt,$$(addprefix $${BUILDDIR}/,$${$$(call bookscoresname,$(2))})) \
       $$(addsuffix .scoreincs.txt,$$(addprefix $${BUILDDIR}/,$${$$(call bookscoresname,$(2))})) \
-      $$(addprefix $${SRCDIR}/$(1)/,$(3)) \
+      $$(addprefix $${ROOTDIR}/make/,books.mk) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) \
       $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
-	./tools/renderbook.py $$< --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookdir "$(1)" --bookname "$(2)" --bookheader "$(4)" --scores $${$(5)}
+	./tools/renderbook.py $$< --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookdir "$(1)" --bookname "$(2)" --bookheader "$$(addprefix $${SRCDIR}/$(1)/,$(3))" --scores $${$(4)}
 
   $${BUILDDIR}/$(1)/$(2).ly.d: \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) | $${BUILDDIR}/$(1)
@@ -79,8 +162,6 @@ define build_lilypond_book_book_rule =
 	if ! cmp $$@ $$@.tmp; then \
 	  mv $$@.tmp $$@ ; \
 	fi
-
-  TARGETS += $${BUILDDIR}/$(1)/$(2)/$${$$(call bookpdfname,$(2))}
 endef
 
 # Generate a rule to build a file containing variable definition files to
