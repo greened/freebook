@@ -62,6 +62,12 @@ define build_lilypond_book_book_rule =
 	lilypond-book -I $${SRCDIR}/$(1) -I $${SRCDIR} -I $${SRCDIR}/books/common --pdf -o $$(dir $$@) $$<
 
   TARGETS += $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call bookpdfname,$(2)-lb)}
+
+  $${INSTALLDIR}/books/$${$$(call bookpdfname,$(2)-lb)}: \
+      $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call bookpdfname,$(2)-lb)}
+	$${INSTALL} -D $$< $$@
+
+  INSTALL_TARGETS += $${INSTALLDIR}/books/$${$$(call bookpdfname,$(2)-lb)}
 endef
 
 # Generate a rule to build a book of songs using lyluatex.
@@ -120,6 +126,12 @@ define build_lyluatex_book_rule =
 	mkdir -p $$@
 
   TARGETS += $${BUILDDIR}/$(1)/$(2)-lylua/$${$$(call bookpdfname,$(2)-lylua)}
+
+  $${INSTALLDIR}/books/$${$$(call bookpdfname,$(2)-lylua)}: \
+      $${BUILDDIR}/$(1)/$(2)-lylua/$${$$(call bookpdfname,$(2)-lylua)}
+	$${INSTALL} -D $$< $$@
+
+  INSTALL_TARGETS += $${INSTALLDIR}/books/$${$$(call bookpdfname,$(2)-lylua)}
 endef
 
 # Generate a rule to build a book lilypond containing all scores.

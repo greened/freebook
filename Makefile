@@ -6,15 +6,24 @@ ROOTDIR := $(call curdir,$(firstword ${MAKEFILE_LIST}))
 
 SRCDIR := ${ROOTDIR}/src
 BUILDDIR := ${ROOTDIR}/build
+INSTALLDIR := ${ROOTDIR}/install
 
 .DEFAULT_GOAL:= all
 
 TARGETS =
+INSTALL_TARGETS =
+
+INSTALL := /usr/bin/install
 
 include $(shell find . -type f -name 'chart.mk' -print)
 include $(shell find . -type f -name 'book.mk' -print)
 
 all: ${TARGETS} | ${BUILDDIR}
 
+install: ${INSTALL_TARGETS}
+
 ${BUILDDIR}:
+	mkdir -p $@
+
+${INSTALLDIR}:
 	mkdir -p $@
