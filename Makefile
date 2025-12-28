@@ -15,6 +15,9 @@ INSTALL_TARGETS =
 
 INSTALL := /usr/bin/install
 
+# Set to a nonzero integer to enable debug messages.
+DEBUG ?= 0
+
 include $(shell find . -type f -name 'chart.mk' -print)
 include $(shell find . -type f -name 'book.mk' -print)
 

@@ -30,21 +30,21 @@ bookpdfname = $(addsuffix _PDF,$(call varname,$(1)))
 define build_lilypond_book_book_rule =
   # Construct a variable to hold the list of scores to include
   $$(eval $$(call bookscoresname,$(2)-lb) = $${$(5)})
-  $$(info $$(call bookscoresname,$(2)-lb) = $${$$(call bookscoresname,$(2)-lb)})
+  $$(call debug,$$(call bookscoresname,$(2)-lb) = $${$$(call bookscoresname,$(2)-lb)})
 
   # Construct a variable to hold the list of score dependencies
   $$(eval $$(call scoredepsname,$(2)-lb) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
-  $$(info $$(call scoredepsname,$(2)-lb) = $${$$(call scoredepsname,$(2)-lb)})
+  $$(call debug,$$(call scoredepsname,$(2)-lb) = $${$$(call scoredepsname,$(2)-lb)})
 
   # Construct a variable to hold the name of the generated LaTeX file
   # liypond-book generates a .tex with the same base name as its input.
   $$(eval $$(call booktexname,$(2)-lb) = $$(addsuffix .tex,$$(basename $(3))))
-  $$(info $$(call booktexname,$(2)-lb) = $${$$(call booktexname,$(2)-lb)})
+  $$(call debug,$$(call booktexname,$(2)-lb) = $${$$(call booktexname,$(2)-lb)})
 
   # Construct a variable to hold the name of the generated PDF file
   # pdflatex generates a .pdf with the same base name as its input.
   $$(eval $$(call bookpdfname,$(2)-lb) = $$(addsuffix .pdf,$$(basename $(3))))
-  $$(info $$(call bookpdfname,$(2)-lb) = $${$$(call bookpdfname,$(2)-lb)})
+  $$(call debug,$$(call bookpdfname,$(2)-lb) = $${$$(call bookpdfname,$(2)-lb)})
 
   # Rule to generate the book PDF
   $${BUILDDIR}/$(1)/$(2)-lb/$${$$(call bookpdfname,$(2)-lb)}: \
@@ -92,24 +92,24 @@ endef
 define build_lyluatex_book_rule =
   # Construct a variable to hold the list of scores to include
   $$(eval $$(call bookscoresname,$(2)-lylua) = $${$(5)})
-  $$(info $$(call bookscoresname,$(2)-lylua) = $${$$(call bookscoresname,$(2)-lylua)})
+  $$(call debug,$$(call bookscoresname,$(2)-lylua) = $${$$(call bookscoresname,$(2)-lylua)})
 
   # Construct a variable to hold the list of score dependencies
   $$(eval $$(call scoredepsname,$(2)-lylua) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
-  $$(info $$(call scoredepsname,$(2)-lylua) = $${$$(call scoredepsname,$(2)-lylua)})
+  $$(call debug,$$(call scoredepsname,$(2)-lylua) = $${$$(call scoredepsname,$(2)-lylua)})
 
   # Construct a variable to hold the name of the generated PDF file
   # pdflatex generates a .pdf with the same base name as its input.
   $$(eval $$(call bookpdfname,$(2)-lylua) = $$(addsuffix .pdf,$$(basename $(3))))
-  $$(info $$(call bookpdfname,$(2)-lylua) = $${$$(call bookpdfname,$(2)-lylua)})
+  $$(call debug,$$(call bookpdfname,$(2)-lylua) = $${$$(call bookpdfname,$(2)-lylua)})
 
   # Rule to generate the book PDF
   #
   # Old versions of lyluatex don't properly support --output-dir so cd to the
   # build directory first.
   #
-  # For some reason (lyluatex?) lualatex doesn't pick up input files correctly.
-  # So set TEXINPUTS to point to sources.
+  # For some reason (lyluatex?) lualatex doesn't pick up input files correctly,
+  # so set TEXINPUTS to point to sources.
   $${BUILDDIR}/$(1)/$(2)-lylua/$${$$(call bookpdfname,$(2)-lylua)}: \
       $${SRCDIR}/$(1)/$(3) \
       $$(addprefix $${BUILDDIR}/$(1)/,$(2).ly) \
@@ -154,7 +154,7 @@ endef
 define build_book_ly_rule =
   # Construct a variable to hold the list of scores to include
   $$(eval $$(call bookscoresname,$(2)) = $${$(4)})
-  $$(info $$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
+  $$(call debug,$$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
 
   # Rule to generate the book lilypond input
   $${BUILDDIR}/$(1)/$(2).ly: \
