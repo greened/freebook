@@ -1,10 +1,4 @@
-#(set-global-staff-size 18)
-
-%\include "jazzchords.ily"
-\include "lilyjazz.ily"
-\include "jazzextras.ily"
-
-\language "english"
+\include "common/jazz.ly"
 
 \paper {
   #(set-paper-size "letter")

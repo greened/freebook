@@ -1,9 +1,10 @@
 BOOKDIR := $(call getbookdir,${MAKEFILE_LIST})
 
-COMMONDEPS := about.tex freebook.tex
+COMMONDEPS := language.ly jazz.ly
+BOOKSCOMMONDEPS := about.tex freebook.tex
 LOCALDEPS := coverpage.tex introduction.tex preface.tex
 
-BOOKDEPS := $(addprefix books/common/,$(COMMONDEPS)) $(addprefix ${BOOKDIR}/,${LOCALDEPS})
+BOOKDEPS := $(addprefix common/,${COMMONDEPS}) $(addprefix books/common/,$(BOOKSCOMMONDEPS)) $(addprefix ${BOOKDIR}/,${LOCALDEPS})
 
 BOOKNAME := DavidWLittlefield-BookD
 

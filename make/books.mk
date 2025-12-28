@@ -113,13 +113,14 @@ define build_lyluatex_book_rule =
   $${BUILDDIR}/$(1)/$(2)-lylua/$${$$(call bookpdfname,$(2)-lylua)}: \
       $${SRCDIR}/$(1)/$(3) \
       $$(addprefix $${BUILDDIR}/$(1)/,$(2).ly) \
+      $$(addprefix $${BUILDDIR}/common/,lylua-include-paths.tex) \
       $$(addprefix $${SRCDIR}/$(1)/,$(4) book.mk) \
       $$(addprefix $${SRCDIR}/,$${$(5)} $${$$(bookscoredepsname $(2)-lylua)} $(6)) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
       $${ROOTDIR}/Makefile | $${BUILDDIR}/$(1) $${BUILDDIR}/$(1)/$(2)-lylua
 	(\
 	  cd $${BUILDDIR}/$(1)/$(2)-lylua && \
-	  env TEXINPUTS='$${SRCDIR}/$(1):$${SRCDIR}/books:$${BUILDDIR}/$(1):' lualatex --shell-escape --interaction=nonstopmode --file-line-error --halt-on-error $$< \
+	  env TEXINPUTS='$${SRCDIR}/:$${SRCDIR}/$(1)/:$${SRCDIR}/books/:$${BUILDDIR}/:$${BUILDDIR}/$(1)/:' lualatex --shell-escape --interaction=nonstopmode --file-line-error --halt-on-error $$< \
 	)
 
   $${BUILDDIR}/$(1)/$(2)-lylua:
@@ -166,7 +167,7 @@ define build_book_ly_rule =
       $$(addprefix $${ROOTDIR}/make/,utils.mk) \
       $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
-	./tools/renderbook.py $$< --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookdir "$(1)" --bookname "$(2)" --bookheader "$$(addprefix $${SRCDIR}/$(1)/,$(3))" --scores $${$(4)}
+	./tools/renderbook.py $$< -o $${BUILDDIR}/$(1)/$(2).ly --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookname "$(2)" --bookheader "$$(addprefix $${SRCDIR}/$(1)/,$(3))" --scores $${$(4)}
 
   $${BUILDDIR}/$(1)/$(2).ly.d: \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) | $${BUILDDIR}/$(1)

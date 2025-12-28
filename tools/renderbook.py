@@ -11,6 +11,9 @@ def parse_args():
         'template', help='The book template to process'
     )
     parser.add_argument(
+        '-o', '--output', type=str, required=True, help='The output file'
+    )
+    parser.add_argument(
         '--srcdir', required=True, help='The root source directory'
     )
     parser.add_argument(
@@ -19,18 +22,16 @@ def parse_args():
         help='The root build directory',
     )
     parser.add_argument(
-        '--bookdir',
-        required=True,
-        help='The directory under <builddir> in which to generate the book.ly',
+        '--bookname', help='The base name of the book'
     )
     parser.add_argument(
-        '--bookname', required=True, help='The base name of the book'
+        '--bookheader', help='File containing the book header'
     )
     parser.add_argument(
-        '--bookheader', required=True, help='File containing the book header'
+        '--includepaths', nargs='*', help='Paths to search for include files'
     )
     parser.add_argument(
-        '--scores', nargs='+', help='Paths under srcdir to scores to include'
+        '--scores', nargs='*', help='Paths under srcdir to scores to include'
     )
 
     return parser.parse_args()
@@ -59,28 +60,50 @@ def main():
 
     template = env.get_template(Path(args.template).name)
 
-    context = {
-        'bookname': args.bookname,
-        'bookheader': args.bookheader,
-        'scores': args.scores,
-        'varincs': {
-            score: varincs(score, args.srcdir, args.builddir)
-            for score in args.scores
-        },
-        'scoreincs': {
-            score: scoreincs(score, args.srcdir, args.builddir)
-            for score in args.scores
-        },
-        'bookpart_name': {
-            score: bookpark_name(score) for score in args.scores
-        }
-    }
+    context = dict()
+
+    if args.scores and args.includepaths:
+        raise RuntimeError('Cannot provide both --scores and --includepaths')
+
+    if args.scores:
+        if args.bookname is None:
+            raise RuntimeError(
+                'Must provide --bookname to generate a book file'
+            )
+        if args.bookheader is None:
+            raise RuntimeError(
+                'Must provide --bookheader to generate a book file'
+            )
+        context.update(
+            {
+                'scores': args.scores,
+                'bookname': args.bookname,
+                'bookheader': args.bookheader,
+                'varincs': {
+                    score: varincs(score, args.srcdir, args.builddir)
+                    for score in args.scores
+                },
+                'scoreincs': {
+                    score: scoreincs(score, args.srcdir, args.builddir)
+                    for score in args.scores
+                },
+                'bookpart_name': {
+                    score: bookpark_name(score) for score in args.scores
+                },
+            }
+        )
+    elif args.includepaths:
+        context.update(
+            {
+                'includepaths': ','.join(args.includepaths),
+            }
+        )
+    else:
+        raise RuntimeError('Must provide --scores or --includepaths')
 
     output = template.render(context)
 
-    with open(
-            f'{args.builddir}/{args.bookdir}/{args.bookname}.ly', 'w'
-    ) as outfile:
+    with open(args.output, 'w') as outfile:
         outfile.write(output)
 
 if __name__ == '__main__':

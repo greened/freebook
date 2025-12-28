@@ -14,7 +14,7 @@ define build_score_rule =
       $$(addprefix $${SRCDIR}/$(1)/,$(4)) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk charts.mk) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
-	lilypond --pdf -o $$(basename $$@) $$<
+	lilypond -I $${SRCDIR} --pdf -o $$(basename $$@) $$<
 
   TARGETS += $${BUILDDIR}/$(1)/$(2).pdf
 

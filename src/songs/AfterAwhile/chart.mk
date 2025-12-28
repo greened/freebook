@@ -11,10 +11,12 @@ SCORE := leadsheet-score.ly
 # Score for standalong chart
 CHART := leadsheet-chart.ly
 
+CHART_INCS := ../../common/language.ly ../../common/jazz.ly
+
 COMMON_DEPS := ${TITLE} ${LEAD} ${MELODY} ${CHORDS} chart.mk
 
 # Variables to build the standalone chart
-CHART_DEPS := ${COMMON_DEPS} ${CHART}
+CHART_DEPS := ${COMMON_DEPS} ${CHART_INCS} ${CHART}
 
 # Variables to build the book score
 SCORE_INCS := leadsheet-score.ly

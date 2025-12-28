@@ -1,6 +1,6 @@
 \version "2.24.4"
 
-\language "english"
+\include "common/language.ly"
 
 \paper {
   #(set-paper-size "letter")
