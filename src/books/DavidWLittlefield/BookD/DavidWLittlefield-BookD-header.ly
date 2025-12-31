@@ -2,7 +2,7 @@
 
 \paper {
   #(set-paper-size "letter")
-  indent = 2\mm
+  indent = 0\mm
   between-system-space = 2.5\cm
   between-system-padding = #0
   % set to ##t if your score is less than one page:
