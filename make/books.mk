@@ -167,7 +167,7 @@ define build_book_ly_rule =
       $$(addprefix $${ROOTDIR}/make/,utils.mk) \
       $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
-	./tools/renderbook.py $$< -o $${BUILDDIR}/$(1)/$(2).ly --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookname "$(2)" --bookheader "$$(addprefix $${SRCDIR}/$(1)/,$(3))" --scores $${$(4)}
+	./tools/renderbook.py $$< -o $${BUILDDIR}/$(1)/$(2).ly --mode book --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookname "$(2)" --bookheader "$$(addprefix $${SRCDIR}/$(1)/,$(3))" --scores $${$(4)}
 
   $${BUILDDIR}/$(1)/$(2).ly.d: \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) | $${BUILDDIR}/$(1)

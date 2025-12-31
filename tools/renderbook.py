@@ -3,6 +3,8 @@
 import argparse
 from jinja2 import Environment, FileSystemLoader
 from pathlib import Path
+import re
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Render book.ly for LilyPond')
@@ -28,7 +30,13 @@ def parse_args():
         '--bookheader', help='File containing the book header'
     )
     parser.add_argument(
+        '--key', help='The key to which to transpose'
+    )
+    parser.add_argument(
         '--includepaths', nargs='*', help='Paths to search for include files'
+    )
+    parser.add_argument(
+        '--mode', required=True, choices=['book', 'transpose', 'includes']
     )
     parser.add_argument(
         '--scores', nargs='*', help='Paths under srcdir to scores to include'
@@ -36,19 +44,110 @@ def parse_args():
 
     return parser.parse_args()
 
+
 def varincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
     scoredir = Path(scorefile).parent
     with open(f'{builddir}/{scorefile}.varincs.txt') as varincs_file:
         return [f'{srcdir}/{scoredir}/{inc.strip()}' for inc in varincs_file]
+
 
 def scoreincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
     scoredir = Path(scorefile).parent
     with open(f'{builddir}/{scorefile}.scoreincs.txt') as scoreincs_file:
         return [f'{srcdir}/{scoredir}/{inc.strip()}' for inc in scoreincs_file]
 
+
 def bookpark_name(score: str):
     trans_table = str.maketrans('/-.', '___')
     return score.translate(trans_table) + '_BOOKPART'
+
+
+def getabsolutekey(pattern: str, key: str):
+    matched = re.fullmatch(pattern, key)
+    if not matched:
+        raise RuntimeError(f'Invalid key {key}')
+
+    groups = matched.groupdict()
+
+    result = groups['note']
+
+    accidental = groups['accidental']
+    if accidental:
+        match accidental:
+            case 'f' | 'flat':
+                result += 'f'
+            case 's' | 'sharp':
+                result += 's'
+            case _:
+                raise RuntimeError(f'Unknown accidental {accidental}')
+
+    octave = int(groups['octave'])
+
+    if octave > 3:
+        result += '\'' * (octave - 3)
+    elif octave < 3:
+        result += ',' * (3 - octave)
+
+    return result
+
+
+def getenglishkey(pattern: str, key: str):
+    matched = re.fullmatch(pattern, key)
+    if not matched:
+        raise RuntimeError(f'Invalid key {key}')
+
+    groups = matched.groupdict()
+
+    result = groups['note']
+
+    return result.upper()
+
+
+def getrenderedaccidental(pattern: str, key: str):
+    matched = re.fullmatch(pattern, key)
+    if not matched:
+        raise RuntimeError(f'Invalid key {key}')
+
+    groups = matched.groupdict()
+
+    result = groups['note']
+
+    accidental = groups['accidental']
+    if not accidental:
+        return '" "'
+
+    match accidental:
+        case 'f' | 'flat':
+            return r'\smaller \flat'
+        case 's' | 'sharp':
+            return r'\smaller \sharp'
+        case _:
+            raise RuntimeError(f'Unknown accidental {accidental}')
+
+
+def getclef(pattern: str, key: str):
+    matched = re.fullmatch(pattern, key)
+    if not matched:
+        raise RuntimeError(f'Invalid key {key}')
+
+    groups = matched.groupdict()
+
+    note = groups['note']
+    octave = int(groups['octave'])
+
+    if octave < 2:
+        return 'bass'
+
+    if octave > 3:
+        return 'treble'
+
+    # Use bass clef for anything g and below.
+
+    if note == 'a' or note == 'b':
+        return 'treble'
+
+    return 'bass'
+
 
 def main():
     args = parse_args()
@@ -65,7 +164,15 @@ def main():
     if args.scores and args.includepaths:
         raise RuntimeError('Cannot provide both --scores and --includepaths')
 
-    if args.scores:
+    if args.mode == 'book':
+        if args.includepaths:
+            raise RuntimeError(
+                'Cannot provide --includepaths when generating book source'
+            )
+        if args.key:
+            raise RuntimeError(
+                'Cannot provide --key when generating book source'
+            )
         if args.bookname is None:
             raise RuntimeError(
                 'Must provide --bookname to generate a book file'
@@ -92,14 +199,53 @@ def main():
                 },
             }
         )
-    elif args.includepaths:
+    elif args.mode == 'includes':
+        if args.scores:
+            raise RuntimeError(
+                'Cannot provide --scores when generating includes file'
+            )
+        if args.key:
+            raise RuntimeError(
+                'Cannot provide --key when generating includes file'
+            )
         context.update(
             {
                 'includepaths': ','.join(args.includepaths),
             }
         )
+    elif args.mode == 'transpose':
+        if args.scores:
+            raise RuntimeError(
+                'Cannot provide --scores when generating transposed chart'
+            )
+        if args.includepaths:
+            raise RuntimeError(
+                'Cannot provide --includepaths when generating transposed chart'
+            )
+        if args.key is None:
+            raise RuntimeError(
+                'Must provide --key to generate a transposed chart'
+            )
+
+        # key should be a spelling like ef, eflat, etc. followed by a number
+        # indicating the octave.  c4 is middle C and b3 is the B below middle C.
+
+        notes = r'[a-g]'
+        accidentals = r'(s|f|sharp|flat)'
+
+        pattern = (
+            rf'^(?P<note>{notes})(?P<accidental>{accidentals})?(?P<octave>[0-9])$'
+        )
+        context.update(
+            {
+                'key': getabsolutekey(pattern, args.key),
+                'englishkey': getenglishkey(pattern, args.key),
+                'accidental': getrenderedaccidental(pattern, args.key),
+                'clef': getclef(pattern, args.key),
+            }
+        )
     else:
-        raise RuntimeError('Must provide --scores or --includepaths')
+        raise RuntimeError(f'Unknown mode {args.mode}')
 
     output = template.render(context)
 

@@ -3,10 +3,9 @@
 \include "common/language.ly"
 
 \include "{{bookheader}}"
-
 {% for score in scores %}
-  {%- for varinc in varincs[score] -%}
-    \include "{{varinc}}"
+  {%- for varinc in varincs[score] %}
+\include "{{varinc}}"
   {%- endfor %}
 
 {{bookpart_name[score]}} = \bookpart {

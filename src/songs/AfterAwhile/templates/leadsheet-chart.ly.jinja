@@ -16,6 +16,10 @@
                              (padding . 1))
 }
 
+instrument = \markup {
+  { "{{englishkey}}" {{accidental}} "Instrument" }
+}
+
 \include "leadsheet-vars.ly"
 \include "staff.ly"
 
@@ -26,5 +30,16 @@
 }
 
 \score {
-  \staffmusic
+  <<
+    \new ChordNames {
+      \transpose {{key}} c' {
+        \chord_music
+      }
+    }
+    \new Staff {
+      \transpose {{key}} c' {
+        \clef "{{clef}}" \melody
+      }
+    }
+  >>
 }

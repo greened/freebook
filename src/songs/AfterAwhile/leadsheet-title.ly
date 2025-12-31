@@ -30,7 +30,18 @@ songtitle = \markup {
             \concat { " " " " }
           }
         }
-        \fontsize #1 \concat { " " \note {4} #UP " = 128" }
+        \fontsize #1 \fill-line {
+          \line {
+            \concat {
+              " " \note {4} #UP " = 128"
+            }
+          }
+          \line {
+            \concat {
+              \instrument "  "
+            }
+          }
+        }
       }
       }
       s1

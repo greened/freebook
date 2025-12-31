@@ -12,3 +12,7 @@
                              (minimum-distance . 8)
                              (padding . 1))
 }
+
+% We do not list the instrument for every chart in a book, as the book itself is
+% for a specific instrument.
+instrument = \markup { \concat { " " " " } }
