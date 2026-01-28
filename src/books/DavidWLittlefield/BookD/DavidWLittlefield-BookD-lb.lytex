@@ -1,5 +1,6 @@
 \documentclass[letterpaper, openany]{book}
 \usepackage[twoside, bindingoffset=0mm, margin=1in]{geometry}
+\usepackage{musicography}
 \usepackage{titlesec}
 \usepackage[T1]{fontenc}
 
@@ -16,9 +17,9 @@
 
 \input{introduction.tex}
 
-\input{../../common/about.tex}
+\input{common/about.tex}
 
-\input{../../common/freebook.tex}
+\input{common/freebook.tex}
 
 \input{preface.tex}
 
@@ -26,6 +27,6 @@
 
 \chapter*{}
 
-\lilypondfile[noindent]{../../../../build/books/DavidWLittlefield/BookD/DavidWLittlefield-BookD.ly}
+\lilypondfile[noindent]{DavidWLittlefield-BookD.ly}
 
 \end{document}

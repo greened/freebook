@@ -39,15 +39,16 @@ endef
 #  5 - List of dependency base names
 define build_transposed_score_rule =
   # Construct a variable to hold the generated staff file
-  $$(eval $$(call transposedscorename,$(2)-$(4)) = $$(addsuffix -$(4).ly,$$(addprefix $${BUILDDIR}/$(1)/,$$(subst .ly,,$$(subst .jinja,,$$(notdir $(3)))))))
-  $$(call debug,$$(call transposedscorename,$(2)-$(4)) = $${$$(call transposedscorename,$(2)-$(4))})
+  $$(eval $$(call transposedscorename,$(4)/$(2)) = $$(addsuffix .ly,$$(addprefix $${BUILDDIR}/$(1)/$(4)/,$$(subst .ly,,$$(subst .jinja,,$$(notdir $(3)))))))
+  $$(call debug,$$(call transposedscorename,$(4)/$(2)) = $${$$(call transposedscorename,$(4)/$(2))})
 
-  $(call build_score_rule,$(1),$(2)-$(4),$${$$(call transposedscorename,$(2)-$(4))},$(5))
+  $(call build_score_rule,$(1),$(4)/$(2),$${$$(call transposedscorename,$(4)/$(2))},$(5))
 
-  $${$$(call transposedscorename,$(2)-$(4))}: \
+  $${$$(call transposedscorename,$(4)/$(2))}: \
       $(3) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk charts.mk) \
       $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
       $$(addprefix $${ROOTDIR}/,Makefile) | $${BUILDDIR}/$(1)
+	mkdir -p $$(dir $$@)
 	./tools/renderbook.py $$< -o $$@ --mode transpose --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --key $(4)
 endef

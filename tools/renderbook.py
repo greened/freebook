@@ -46,20 +46,51 @@ def parse_args():
 
 
 def varincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
-    scoredir = Path(scorefile).parent
-    with open(f'{builddir}/{scorefile}.varincs.txt') as varincs_file:
-        return [f'{srcdir}/{scoredir}/{inc.strip()}' for inc in varincs_file]
-
+    scorefilepath = Path(scorefile)
+    varincsfile = (
+        f'{scorefile}.varincs.txt' if scorefilepath.is_absolute()
+        else f'{builddir}/{scorefile}.varincs.txt'
+    )
+    result = []
+    with open(varincsfile) as varincs_file:
+        for inc in varincs_file.readlines():
+            result.append(inc.strip())
+    return result;
 
 def scoreincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
-    scoredir = Path(scorefile).parent
-    with open(f'{builddir}/{scorefile}.scoreincs.txt') as scoreincs_file:
-        return [f'{srcdir}/{scoredir}/{inc.strip()}' for inc in scoreincs_file]
+    scorefilepath = Path(scorefile)
+    scoreincsfile = (
+        f'{scorefile}.scoreincs.txt' if scorefilepath.is_absolute()
+        else f'{builddir}/{scorefile}.scoreincs.txt'
+    )
+    result = []
+    with open(scoreincsfile) as scoreincs_file:
+        for inc in scoreincs_file.readlines():
+            result.append(inc.strip())
+    return result
 
 
 def bookpark_name(score: str):
     trans_table = str.maketrans('/-.', '___')
-    return score.translate(trans_table) + '_BOOKPART'
+
+    digit_map = {
+        '0': 'zero',
+        '1': 'one',
+        '2': 'two',
+        '3': 'three',
+        '4': 'four',
+        '5': 'five',
+        '6': 'six',
+        '7': 'seven',
+        '8': 'eight',
+        '9': 'nine',
+    }
+
+    result = 'SCORE' + score.translate(trans_table) + '_BOOKPART'
+    for digit, word in digit_map.items():
+        result = result.replace(digit, word)
+
+    return result
 
 
 def getabsolutekey(pattern: str, key: str):
@@ -114,13 +145,13 @@ def getrenderedaccidental(pattern: str, key: str):
 
     accidental = groups['accidental']
     if not accidental:
-        return '" "'
+        return ''
 
     match accidental:
         case 'f' | 'flat':
-            return r'\smaller \flat'
+            return r'\musFlat{}'
         case 's' | 'sharp':
-            return r'\smaller \sharp'
+            return r'\musSharp{}'
         case _:
             raise RuntimeError(f'Unknown accidental {accidental}')
 
