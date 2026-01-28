@@ -22,13 +22,16 @@ SCORE_DEPS := ${COMMON_DEPS}
 
 CHARTNAME := AfterAwhile
 
+KEYS = c4 bf3 ef3
+
 # Rules to create standalone charts
 $(eval $(call build_init_rule,${SCOREDIR}))
-$(eval $(call build_transposed_score_rule,${SCOREDIR},${CHARTNAME},${SRCDIR}/${SCOREDIR}/templates/leadsheet-chart.ly.jinja,c4,${CHART_DEPS}))
+
+$(foreach key,${KEYS},$(eval $(call build_transposed_score_rule,${SCOREDIR},${CHARTNAME},${SRCDIR}/${SCOREDIR}/templates/leadsheet-chart.ly.jinja,${key},${CHART_DEPS})))
 
 # Rules to include the chart in books.
-$(eval $(call build_transposed_varincs_rule,${SCOREDIR}/${SCORE},c4,$(addprefix ${SRCDIR}/${SCOREDIR}/,${VAR_INCS})))
-$(eval $(call build_transposed_scoreincs_rule,${SCOREDIR}/${SCORE},c4,$(addprefix ${SCOREDIR}/,${SCORE_INCS})))
+$(foreach key,${KEYS},$(eval $(call build_transposed_varincs_rule,${SCOREDIR}/${SCORE},${key},$(addprefix ${SRCDIR}/${SCOREDIR}/,${VAR_INCS}))))
+$(foreach key,${KEYS},$(eval $(call build_transposed_scoreincs_rule,${SCOREDIR}/${SCORE},${key},$(addprefix ${SCOREDIR}/,${SCORE_INCS}))))
 
 # Define variables to hold book dependencies
 SCOREDEPS_NAME = $(call scoredepsname,${SCOREDIR}/${SCORE})

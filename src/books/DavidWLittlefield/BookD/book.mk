@@ -12,20 +12,25 @@ LYTEX := ${BOOKNAME}-lb.lytex
 LYLUA := ${BOOKNAME}-lylua.tex
 BOOKHEADER := ${BOOKNAME}-header.ly
 
+KEYS = c4 bf3 ef3
+
 # Create build directory
 $(eval $(call build_init_rule,${BOOKDIR}))
 
 # Build book dependencies that need to be transposed.
-$(eval $(call build_transposed_book_dependencies_rules,${BOOKDEPS},c4))
+$(foreach key,${KEYS},$(eval $(call build_transposed_book_dependencies_rules,${BOOKDEPS},${key})))
 
 # Build book scores that need to be transposed.
-$(eval $(call build_transposed_book_dependencies_rules,${DAVID_W_LITTLEFIELD_BOOK_D_SCORES},c4))
+$(foreach key,${KEYS},$(eval $(call build_transposed_book_dependencies_rules,${DAVID_W_LITTLEFIELD_BOOK_D_SCORES},${key})))
 
 # Build book with lilypond-book
-$(eval $(call build_transposed_lilypond_book_book_rule,${BOOKDIR},${BOOKNAME},${LYTEX},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,c4,${BOOKDEPS}))
+#
+# lilypond-book does not work with lilyglyphs, so disable for now.
+#
+# $(foreach key,${KEYS},$(eval $(call build_transposed_lilypond_book_book_rule,${BOOKDIR},${BOOKNAME},${LYTEX},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${key},${BOOKDEPS})))
 
 # Build book with lyluatex
-$(eval $(call build_transposed_lyluatex_book_rule,${BOOKDIR},${BOOKNAME},${LYLUA},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,c4,${BOOKDEPS}))
+$(foreach key,${KEYS},$(eval $(call build_transposed_lyluatex_book_rule,${BOOKDIR},${BOOKNAME},${LYLUA},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${key},${BOOKDEPS})))
 
 # Common rules used by both systems
-$(eval $(call build_transposed_book_ly_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},c4,DAVID_W_LITTLEFIELD_BOOK_D_SCORES))
+$(foreach key,${KEYS},$(eval $(call build_transposed_book_ly_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},DAVID_W_LITTLEFIELD_BOOK_D_SCORES)))

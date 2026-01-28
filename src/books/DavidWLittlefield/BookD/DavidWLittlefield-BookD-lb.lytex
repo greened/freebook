@@ -1,6 +1,6 @@
 \documentclass[letterpaper, openany]{book}
 \usepackage[twoside, bindingoffset=0mm, margin=1in]{geometry}
-\usepackage{musicography}
+\usepackage{lilyglyphs}
 \usepackage{titlesec}
 \usepackage[T1]{fontenc}
 

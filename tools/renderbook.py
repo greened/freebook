@@ -134,7 +134,7 @@ def getenglishkey(pattern: str, key: str):
     return result.upper()
 
 
-def getrenderedaccidental(pattern: str, key: str):
+def getrenderedaccidental(pattern: str, key: str, kind: str):
     matched = re.fullmatch(pattern, key)
     if not matched:
         raise RuntimeError(f'Invalid key {key}')
@@ -149,9 +149,9 @@ def getrenderedaccidental(pattern: str, key: str):
 
     match accidental:
         case 'f' | 'flat':
-            return r'\musFlat{}'
+            return r'\flat{}' if kind == 'latex' else r'\small \flat'
         case 's' | 'sharp':
-            return r'\musSharp{}'
+            return r'\sharp{}' if kind == 'latex' else r'\small \sharp'
         case _:
             raise RuntimeError(f'Unknown accidental {accidental}')
 
@@ -166,18 +166,10 @@ def getclef(pattern: str, key: str):
     note = groups['note']
     octave = int(groups['octave'])
 
-    if octave < 2:
+    if octave < 3:
         return 'bass'
 
-    if octave > 3:
-        return 'treble'
-
-    # Use bass clef for anything g and below.
-
-    if note == 'a' or note == 'b':
-        return 'treble'
-
-    return 'bass'
+    return 'treble'
 
 
 def main():
@@ -271,7 +263,12 @@ def main():
             {
                 'key': getabsolutekey(pattern, args.key),
                 'englishkey': getenglishkey(pattern, args.key),
-                'accidental': getrenderedaccidental(pattern, args.key),
+                'latexaccidental': getrenderedaccidental(
+                    pattern, args.key, 'latex'
+                ),
+                'lilyaccidental': getrenderedaccidental(
+                    pattern, args.key, 'lily'
+                ),
                 'clef': getclef(pattern, args.key),
             }
         )

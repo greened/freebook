@@ -16,7 +16,7 @@ INSTALL_TARGETS =
 INSTALL := /usr/bin/install
 
 # Set to a nonzero integer to enable debug messages.
-DEBUG ?= 1
+DEBUG ?= 0
 
 # Find all build rules for standalone charts.
 include $(shell find . -type f -name 'chart.mk' -print)

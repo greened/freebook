@@ -30,7 +30,9 @@ bookscoresfortemplates = $(subst templates/,$(2)/,$(addsuffix $(suffix $(subst .
 #  2 - Key to which to transpose (e.g. c, g, ef4, fs3), with c4 being middle C,
 #      b3, the B below middle C.
 define build_transposed_template_rule =
-  $$(addprefix ${BUILDDIR}/,$$(call bookscoresfortemplates,$(1),$(2))): $(1)
+  $$(addprefix ${BUILDDIR}/,$$(call bookscoresfortemplates,$(1),$(2))): \
+      $(1) \
+      $$(addprefix $${ROOTDIR}/tools/,renderbook.py)
 	mkdir -p $$(dir $$@)
 	./tools/renderbook.py $$< -o $$@ --mode transpose --srcdir "${SRCDIR}" --builddir "${BUILDDIR}" --key $(2)
 endef
@@ -372,6 +374,9 @@ define build_scoreincs_rule
   $${BUILDDIR}/$(1).scoreincs.txt: | $${BUILDDIR}/$(dir $(1))
 	touch $$@
 	$$(foreach scoreinc,$(2),echo "$${scoreinc}" >> $$@; )
+
+  $${BUILDDIR}/$(dir $(1)):
+	mkdir -p $$@
 endef
 
 # Generate a rule to build a file containing transposed score files to include.
@@ -387,4 +392,7 @@ define build_transposed_scoreincs_rule
 	touch $$@
 	$$(foreach scoreinc,$(call bookscores,$(3)),echo "$${scoreinc}" >> $$@; )
 	$$(foreach scoreinc,$(call bookscorestemplates,$(3)),echo "$$(addprefix ${BUILDDIR}/,$$(call bookscoresfortemplates,$${scoreinc},$(2)))" >> $$@; )
+
+  $${BUILDDIR}/$(dir $(subst templates/,$(2)/,$(1))):
+	mkdir -p $$@
 endef
