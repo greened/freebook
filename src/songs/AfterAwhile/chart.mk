@@ -22,7 +22,7 @@ SCORE_DEPS := ${COMMON_DEPS}
 
 CHARTNAME := AfterAwhile
 
-KEYS = c4 bf3 ef3
+KEYS = c4 bf3 ef3 c5
 
 # Rules to create standalone charts
 $(eval $(call build_init_rule,${SCOREDIR}))

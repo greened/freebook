@@ -166,7 +166,10 @@ def getclef(pattern: str, key: str):
     note = groups['note']
     octave = int(groups['octave'])
 
-    if octave < 3:
+    # Octive is the note that would sound like the base key (generally c4).
+    # That means things written in octive 4 will be rendered in octave 3 when
+    # transposed to octave 5.
+    if octave > 4:
         return 'bass'
 
     return 'treble'

@@ -12,7 +12,7 @@ LYTEX := ${BOOKNAME}-lb.lytex
 LYLUA := ${BOOKNAME}-lylua.tex
 BOOKHEADER := ${BOOKNAME}-header.ly
 
-KEYS = c4 bf3 ef3
+KEYS = c4 bf3 ef3 c5
 
 # Create build directory
 $(eval $(call build_init_rule,${BOOKDIR}))
