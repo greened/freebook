@@ -20,7 +20,7 @@ bookpdfname = $(addsuffix _PDF,$(call varname,$(1)))
 #  1 - Full path to score source template (including SRCDIR prefix)
 #  2 - Key to which to transpose (e.g. c, g, ef4, fs3), with c4 being middle C,
 #      b3, the B below middle C.
-bookscoresfortemplates = $(subst templates/,$(2)/,$(addsuffix $(suffix $(subst .jinja,,$(1))),$(basename $(subst .jinja,,$(subst ${SRCDIR}/,,$(1))))))
+bookscoresfortemplates = $(subst templates/,$(2)/,$(join $(basename $(subst .jinja,,$(subst ${SRCDIR}/,,$(1)))),$(suffix $(subst .jinja,,$(1)))))
 
 
 # Generate a rule to build a lilypond template transposed to a given key.

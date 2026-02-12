@@ -14,18 +14,18 @@ songtitle = \markup {
       s2^\markup {
         \column {
         \fill-line {
-          \fontsize #1 \lower #8 \column {
+          \fontsize #1 \raise #5 \column {
             \concat { " " #recordingone }
             \concat { " " #recordingtwo }
           }
-          \lower #8 \center-column {
+          \raise #5 \center-column {
             \fontsize #8
               \override #'(offset . 7)
               \override #'(thickness . 6)
               \underline \larger \larger #title
             \fontsize #1 \lower #2 #source
           }
-          \fontsize #1 \lower #8 \column {
+          \fontsize #1 \raise #5 \column {
             \concat { #composer " " }
             \concat { " " " " }
           }

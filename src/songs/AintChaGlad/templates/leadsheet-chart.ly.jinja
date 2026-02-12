@@ -1,0 +1,45 @@
+\version "2.24.4"
+
+\include "common/jazz.ly"
+\include "common/language.ly"
+
+\paper {
+  #(set-paper-size "letter")
+  indent = 0\mm
+  between-system-space = 2.5\cm
+  between-system-padding = #0
+  %%set to ##t if your score is less than one page:
+  ragged-last-bottom = ##t
+  ragged-bottom = ##f
+  markup-system-spacing = #'((basic-distance . 23)
+                             (minimum-distance . 8)
+                             (padding . 1))
+}
+
+instrument = \markup {
+  { "{{englishkey}}" {{lilyaccidental}} "Instrument" }
+}
+
+\include "leadsheet-vars.ly"
+\include "staff.ly"
+
+\header {
+  title = \songtitle
+  copyright = #frombook
+  tagline = ##f
+}
+
+\score {
+  <<
+    \new ChordNames {
+      \transpose {{key}} c' {
+        \chord_music
+      }
+    }
+    \new Staff {
+      \transpose {{key}} c' {
+        \clef "{{clef}}" \melody
+      }
+    }
+  >>
+}

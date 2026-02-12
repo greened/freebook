@@ -15,6 +15,8 @@
 
 \input{coverpage.tex}
 
+\cleardoublepage
+
 \input{introduction.tex}
 
 \input{common/about.tex}
@@ -25,7 +27,7 @@
 
 \newgeometry{margin=0in}
 
-\chapter*{}
+\cleardoublepage
 
 \lilypondfile[noindent]{DavidWLittlefield-BookD.ly}
 

@@ -1,0 +1,18 @@
+\score {
+  \header {
+    piece = \songtitle
+    copyright = #frombook
+  }
+  <<
+    \new ChordNames {
+      \transpose {{key}} c' {
+        \chord_music
+      }
+    }
+    \new Staff {
+      \transpose {{key}} c' {
+        \clef "{{clef}}" \melody
+      }
+    }
+  >>
+}
