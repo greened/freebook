@@ -31,6 +31,8 @@ $(eval $(call build_init_rule,${SCOREDIR}))
 
 $(foreach key,${KEYS},$(eval $(call build_transposed_score_rule,${SCOREDIR},${CHARTNAME},${SRCDIR}/${SCOREDIR}/templates/leadsheet-chart.ly.jinja,${key},${CHART_DEPS})))
 
+$(foreach key,${KEYS},$(eval $(call build_transposed_score_rule,${SCOREDIR},${CHARTNAME}-noinst,${SRCDIR}/${SCOREDIR}/templates/leadsheet-chart-noinst.ly.jinja,${key},${CHART_DEPS})))
+
 # Rules to include the chart in books.
 $(foreach key,${KEYS},$(eval $(call build_transposed_varincs_rule,${SCOREDIR}/${SCORE},${key},$(addprefix ${SRCDIR}/${SCOREDIR}/,${VAR_INCS}))))
 $(foreach key,${KEYS},$(eval $(call build_transposed_scoreincs_rule,${SCOREDIR}/${SCORE},${key},$(addprefix ${SCOREDIR}/,${SCORE_INCS}))))
