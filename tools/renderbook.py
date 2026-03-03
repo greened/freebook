@@ -41,6 +41,9 @@ def parse_args():
     parser.add_argument(
         '--scores', nargs='*', help='Paths under srcdir to scores to include'
     )
+    parser.add_argument(
+        '--score-names', nargs='*', help='Names corresponding to listed scores'
+    )
 
     return parser.parse_args()
 
@@ -166,7 +169,7 @@ def getclef(pattern: str, key: str):
     note = groups['note']
     octave = int(groups['octave'])
 
-    # Octive is the note that would sound like the base key (generally c4).
+    # Octive is the not<e that would sound like the base key (generally c4).
     # That means things written in octive 4 will be rendered in octave 3 when
     # transposed to octave 5.
     if octave > 4:
@@ -190,7 +193,17 @@ def main():
     if args.scores and args.includepaths:
         raise RuntimeError('Cannot provide both --scores and --includepaths')
 
+    if args.scores:
+        if not args.score_names:
+            raise RuntimeError('Must provide score names with scores')
+        if len(args.scores) != len(args.score_names):
+            raise RuntimeError(
+                f'Numnber of scores {len(args.scores)} != number of score'
+                f'names {len(args.score_names)}'
+            )
     if args.mode == 'book':
+        trans_table = str.maketrans('_^', ' \'')
+
         if args.includepaths:
             raise RuntimeError(
                 'Cannot provide --includepaths when generating book source'
@@ -210,6 +223,10 @@ def main():
         context.update(
             {
                 'scores': args.scores,
+                'score_name': {
+                    score: score_name.translate(trans_table)
+                    for score, score_name in zip(args.scores, args.score_names)
+                },
                 'bookname': args.bookname,
                 'bookheader': args.bookheader,
                 'varincs': {

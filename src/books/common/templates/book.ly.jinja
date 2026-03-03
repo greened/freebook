@@ -15,8 +15,20 @@
 }
 {% endfor %}
 
+
 \book {
+  \bookpart {
+    \paper {
+      top-margin = 5\cm
+      %page-breaking = #ly:minimal-breaking
+    }
+    \markuplist \table-of-contents
+    \pageBreak
+  }
 {% for score in scores %}
-  \bookpart { \{{bookpart_name[score]}} }
+  \tocItem \markup "{{score_name[score]}}"
+  \bookpart {
+    \{{bookpart_name[score]}}
+  }
 {% endfor %}
 }
