@@ -2,6 +2,7 @@
 
 import argparse
 from jinja2 import Environment, FileSystemLoader
+import json
 from pathlib import Path
 import re
 
@@ -36,13 +37,10 @@ def parse_args():
         '--includepaths', nargs='*', help='Paths to search for include files'
     )
     parser.add_argument(
-        '--mode', required=True, choices=['book', 'transpose', 'includes']
+        '--mode', required=True, choices=['book', 'transpose', 'includes', 'json']
     )
     parser.add_argument(
         '--scores', nargs='*', help='Paths under srcdir to scores to include'
-    )
-    parser.add_argument(
-        '--score-names', nargs='*', help='Names corresponding to listed scores'
     )
 
     return parser.parse_args()
@@ -54,6 +52,8 @@ def varincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
         f'{scorefile}.varincs.txt' if scorefilepath.is_absolute()
         else f'{builddir}/{scorefile}.varincs.txt'
     )
+    if not Path(varincsfile).exists():
+        return []
     result = []
     with open(varincsfile) as varincs_file:
         for inc in varincs_file.readlines():
@@ -66,6 +66,8 @@ def scoreincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
         f'{scorefile}.scoreincs.txt' if scorefilepath.is_absolute()
         else f'{builddir}/{scorefile}.scoreincs.txt'
     )
+    if not Path(scoreincsfile).exists():
+        return []
     result = []
     with open(scoreincsfile) as scoreincs_file:
         for inc in scoreincs_file.readlines():
@@ -178,6 +180,43 @@ def getclef(pattern: str, key: str):
     return 'treble'
 
 
+def get_chart_contents(basename: str, values, songs_builddir: Path, args):
+    key = args.key if args.key else 'None'
+
+    result = dict()
+    for score in args.scores:
+        path_components = score.split('/')
+        if basename in path_components:
+            result[score] = values
+            result[score]['basename'] = basename
+            result[score]['score'] = score
+
+    return result
+
+
+def generate_json(args):
+    songs_srcdir = Path(args.srcdir) / 'songs'
+    songs_builddir = Path(args.builddir) / 'songs'
+
+    jsondict = dict()
+    for dirpath, dirnames, filenames in songs_srcdir.walk():
+        for filename in filenames:
+            filepath = dirpath / filename
+            if filepath.is_file() and filepath.suffix == '.json':
+                with open(filepath, 'r') as json_file:
+                    contents = json.load(json_file)
+
+                for name, values in contents.items():
+                    # Update information for the key.
+                    chart_contents = get_chart_contents(name, values, songs_builddir, args)
+
+                    jsondict.update(chart_contents)
+
+    outfilename = Path(args.output)
+    with open(outfilename, 'w') as outfile:
+        json.dump(jsondict, outfile, indent=4)
+
+
 def main():
     args = parse_args()
 
@@ -193,17 +232,17 @@ def main():
     if args.scores and args.includepaths:
         raise RuntimeError('Cannot provide both --scores and --includepaths')
 
-    if args.scores:
-        if not args.score_names:
-            raise RuntimeError('Must provide score names with scores')
-        if len(args.scores) != len(args.score_names):
-            raise RuntimeError(
-                f'Numnber of scores {len(args.scores)} != number of score'
-                f'names {len(args.score_names)}'
-            )
     if args.mode == 'book':
         trans_table = str.maketrans('_^', ' \'')
 
+        if not args.scores:
+            raise RuntimeError(
+                'Must provide --scores when generating book source'
+            )
+        if not args.bookname:
+            raise RuntimeError(
+                'Must provide --booknamewhen generating book source'
+            )
         if args.includepaths:
             raise RuntimeError(
                 'Cannot provide --includepaths when generating book source'
@@ -212,23 +251,10 @@ def main():
             raise RuntimeError(
                 'Cannot provide --key when generating book source'
             )
-        if args.bookname is None:
-            raise RuntimeError(
-                'Must provide --bookname to generate a book file'
-            )
-        if args.bookheader is None:
-            raise RuntimeError(
-                'Must provide --bookheader to generate a book file'
-            )
         context.update(
             {
                 'scores': args.scores,
-                'score_name': {
-                    score: score_name.translate(trans_table)
-                    for score, score_name in zip(args.scores, args.score_names)
-                },
                 'bookname': args.bookname,
-                'bookheader': args.bookheader,
                 'varincs': {
                     score: varincs(score, args.srcdir, args.builddir)
                     for score in args.scores
@@ -242,6 +268,24 @@ def main():
                 },
             }
         )
+        if args.bookheader is not None:
+            context.update(
+                {
+                    'bookheader': args.bookheader,
+                }
+            )
+
+        jsonpath = (
+            Path(args.output).with_suffix('.json')
+        )
+
+        assert jsonpath.is_file(), f'{jsonpath} not found'
+
+        metadata = dict()
+        with open(jsonpath, 'r') as jsonfile:
+            metadata = json.load(jsonfile)
+
+        context['score_metadata'] = metadata
     elif args.mode == 'includes':
         if args.scores:
             raise RuntimeError(
@@ -292,6 +336,23 @@ def main():
                 'clef': getclef(pattern, args.key),
             }
         )
+    elif args.mode == 'json':
+        if not args.scores:
+            raise RuntimeError(
+                'Must provide --scores when generating book source'
+            )
+        if args.key:
+            raise RuntimeError(
+                'Cannot provide --key when generating JSON'
+            )
+        if args.includepaths:
+            raise RuntimeError(
+                'Cannot provide --includepaths when generating JSON'
+            )
+
+        generate_json(args)
+
+        return 0
     else:
         raise RuntimeError(f'Unknown mode {args.mode}')
 
