@@ -250,6 +250,102 @@ define build_transposed_lyluatex_book_rule =
   $(call build_lyluatex_book_rule,$(1),$(6)/$(2),$(3),$(4),$(call transposedbookscoresname,$(6)/$(2)-lylua),$(call bookscores,$(7)) $(addprefix ${BUILDDIR}/,$(call bookscoresfortemplates,$(call bookscorestemplates,$(7)),$(6))))
 endef
 
+# Generate a rule to build a book of songs using pdfpages.
+#
+# Args:
+#  1 - Path below SRCDIR to the book
+#  2 - Basename of the book to build (e.g. book to make book.pdf)
+#  3 - File containing the book LaTeX source (.tex)
+#  4 - File containing the book header (without path)
+#  5 - Variable name containing the list of scores to build
+#  6 - List of full book dependencies paths
+#
+# In addition to passed args, each score's chart.mk should define variables to
+# specify files needed to build the book.  Variable names are generated with
+# calls to the dependencies functions defined above:
+#
+#   scoredepsname - Get the name of the variable to define additional score
+#                   dependencies.
+#
+# Each book's book.mk defines a variable a score's chart.mk may modify to
+# include itself in the book.
+define build_pdfpages_book_rule =
+  # Construct a variable to hold the list of scores to include
+  $$(eval $$(call bookscoresname,$(2)-pdfpages) = $${$(5)})
+  $$(call debug,$$(call bookscoresname,$(2)-pdfpages) = $${$$(call bookscoresname,$(2)-pdfpages)})
+
+  # Construct a variable to hold the list of score dependencies
+  $$(eval $$(call scoredepsname,$(2)-pdfpages) = $$(foreach score,$${$(5)},$${$$(call scoredepsname,$${score})}))
+  $$(call debug,$$(call scoredepsname,$(2)-pdfpages) = $${$$(call scoredepsname,$(2)-pdfpages)})
+
+  # Construct a variable to hold the name of the generated PDF file
+  # lualatex generates a .pdf with the same base name as its input.
+  $$(eval $$(call bookpdfname,$(2)-pdfpages) = $$(addsuffix .pdf,$(2)-pdfpages))
+  $$(call debug,$$(call bookpdfname,$(2)-pdfpages) = $${$$(call bookpdfname,$(2)-pdfpages)})
+
+  # Rule to generate the book PDF
+  $${BUILDDIR}/$(1)/$(2)-pdfpages/$${$$(call bookpdfname,$(2)-pdfpages)}: \
+      $${SRCDIR}/$(1)/$(3) \
+      $$(addprefix $${BUILDDIR}/$(1)/,$(2).tex) \
+      $$(addprefix $${SRCDIR}/$(1)/,$(4) book.mk) \
+      $$(addprefix $${SRCDIR}/,$${$$(bookscoredepsname $(2)-pdfpages)}) \
+      $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
+      $${$(5)} \
+      $(6) \
+      $${ROOTDIR}/Makefile \
+      | $${BUILDDIR}/$(1) $${BUILDDIR}/$(1)/$(2)-pdfpages
+	(\
+	  mkdir -p $$(dir $$@) && \
+	  cd $$(dir $$@) && \
+	  env TEXINPUTS='$${SRCDIR}/:$${SRCDIR}/$(1)/:$${SRCDIR}/books/:$${BUILDDIR}/:$${BUILDDIR}/$(1)/:$$(dir $$<):$$(dir $${BUILDDIR}/$(1)/$(2)-pdfpages):$$(dir $$@):' lualatex --shell-escape --interaction=nonstopmode --file-line-error --halt-on-error $$< \
+	)
+
+  $${BUILDDIR}/$(1)/$(2)-pdfpages:
+	mkdir -p $$@
+
+  TARGETS += $${BUILDDIR}/$(1)/$(2)-pdfpages/$${$$(call bookpdfname,$(2)-pdfpages)}
+
+  $${INSTALLDIR}/books/$${$$(call bookpdfname,$(2)-pdfpages)}: \
+      $${BUILDDIR}/$(1)/$(2)-pdfpages/$${$$(call bookpdfname,$(2)-pdfpages)}
+	$${INSTALL} -D $$< $$@
+
+  INSTALL_TARGETS += $${INSTALLDIR}/books/$${$$(call bookpdfname,$(2)-pdfpages)}
+endef
+
+# Generate a rule to build a transposed book of songs using pdfpages.
+#
+# Args:
+#  1 - Path below SRCDIR to the book
+#  2 - Basename of the book to build (e.g. book to make book.pdf)
+#  3 - File containing the book LaTeX source (.lytex)
+#  4 - File containing the book header (without path)
+#  5 - Variable name containing the list of scores to build
+#  6 - Key to which to transpose (e.g. c, g, ef4, fs3), with c4 being middle C,
+#      b3, the B below middle C.
+#  7 - List of book dependencies paths, without SRCDIR prefix
+#
+# In addition to passed args, each score's chart.mk should define variables to
+# specify files needed to build the book.  Variable names are generated with
+# calls to the dependencies functions defined above:
+#
+#   scoredepsname - Get the name of the variable to define additional score
+#                   dependencies.
+#
+# Each book's book.mk defines a variable a score's chart.mk may modify to
+# include itself in the book.
+define build_transposed_pdfpages_book_rule =
+  # Construct a variable to hold the list of transposed scores to include
+  $(eval $(call transposedbookscoresname,$(6)/$(2)-pdfpages) = $(call bookscores,${$(5)}) $(addprefix ${BUILDDIR}/,$(call bookscoresfortemplates,$(call bookscorestemplates,${$(5)}),$(6))))
+  $(call debug,$(call transposedbookscoresname,$(6)/$(2)-pdfpages) = ${$(call transposedbookscoresname,$(6)/$(2)-pdfpages)})
+
+  # The scoredeps variables use the name of the template.  Translate the
+  # dependencies to a variable named after the transposed score name.
+  $(foreach score,$(call bookscorestemplates,${$(5)}),$(call debug,$(call scoredepsname,$(addprefix ${BUILDDIR}/,$(call bookscoresfortemplates,${score},$(6)))) = ${$(call scoredepsname,$(subst ${SRCDIR}/,,${score}))}))
+  $(foreach score,$(call bookscorestemplates,${$(5)}),$(eval $(call scoredepsname,$(addprefix ${BUILDDIR}/,$(call bookscoresfortemplates,${score},$(6)))) = ${$(call scoredepsname,$(subst ${SRCDIR}/,,${score}))}))
+
+  $(call build_pdfpages_book_rule,$(1),$(6)/$(2),$(3),$(4),$(call transposedbookscoresname,$(6)/$(2)-pdfpages),$(call bookscores,$(7)) $(addprefix ${BUILDDIR}/,$(call bookscoresfortemplates,$(call bookscorestemplates,$(7)),$(6))))
+endef
+
 # Generate a rule to build a book lilypond containing all scores.
 #
 # Args:
@@ -320,6 +416,67 @@ define build_transposed_book_ly_rule =
   $(call debug,$(call transposedbookscoresname,$(4)/$(2)-ly) = ${$(call transposedbookscoresname,$(4)/$(2)-ly)})
 
   $(call build_book_ly_rule,$(1),$(4)/$(2),$(3),$(call transposedbookscoresname,$(4)/$(2)-ly))
+endef
+
+# Generate a rule to build a book tex containing all scores.
+#
+# Args:
+#  1 - Path below SRCDIR to the book
+#  2 - Basename of the book to build (e.g. book to make book.tex)
+#  3 - File containing the book header (without path)
+#  4 - Variable name containing the list of scores to build (full path to scores)
+#
+# In addition to passed args, each score's chart.mk should define variables to
+# specify files needed to build the book.  Variable names are generated with
+# calls to the dependencies functions defined above:
+#
+#   scoredepsname - Get the name of the variable to define additional score
+#                   dependencies.
+#
+# Each book's book.mk defines a variable a score's chart.mk may modify to
+# include itself in the book.
+define build_book_tex_rule =
+  # Construct a variable to hold the list of scores to include
+  $$(eval $$(call bookscoresname,$(2)) = $${$(4)})
+  $$(call debug,$$(call bookscoresname,$(2)) = $${$$(call bookscoresname,$(2))})
+
+  # Rule to generate the book latex input
+  $${BUILDDIR}/$(1)/$(2).tex: \
+      $${SRCDIR}/books/common/templates/book.tex.jinja \
+      $${BUILDDIR}/$(1)/$(2).json \
+      $$(addprefix $${ROOTDIR}/make/,books.mk) \
+      $$(addprefix $${ROOTDIR}/make/,utils.mk) \
+      $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
+      $$(addprefix $${ROOTDIR}/,Makefile) \
+      | $${BUILDDIR}/$(1)
+	./tools/renderbook.py $$< -o $${BUILDDIR}/$(1)/$(2).tex --mode book --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --bookname "$(2)" --scores $${$(4)}
+endef
+
+# Generate a rule to build a book tex containing all transposed scores.
+#
+# Args:
+#  1 - Path below SRCDIR to the book
+#  2 - Basename of the book to build (e.g. book to make book.tex)
+#  3 - File containing the book header (without path)
+#  4 - Key to which to transpose (e.g. c, g, ef4, fs3), with c4 being middle C,
+#      b3, the B below middle C.
+#  5 - Variable name containing the list of scores to build
+#
+# In addition to passed args, each score's chart.mk should define variables to
+# specify files needed to build the book.  Variable names are generated with
+# calls to the dependencies functions defined above:
+#
+#   scoredepsname - Get the name of the variable to define additional score
+#                   dependencies.
+#
+# Each book's book.mk defines a variable a score's chart.mk may modify to
+# include itself in the book.
+define build_transposed_book_tex_rule =
+  # Construct a variable to hold the list of transposed scores to include
+  $(eval $(call transposedbookscoresname,$(4)/$(2)-tex) = $(call bookscores,${$(5)}) $(addprefix ${BUILDDIR}/,$(call bookscoresfortemplates,${$(5)},$(4))))
+  $(call debug,$(call transposedbookscoresname,$(4)/$(2)-tex) = ${$(call transposedbookscoresname,$(4)/$(2)-tex)})
+
+  $(call build_book_tex_rule,$(1),$(4)/$(2),$(3),$(call transposedbookscoresname,$(4)/$(2)-tex))
 endef
 
 # Generate a rule to build a book json containing score metadata.

@@ -75,6 +75,12 @@ def scoreincs(scorefile: str, srcdir: str, builddir: str) -> list[str]:
     return result
 
 
+def noinst_scorepdf(scorefile: str, basename: str) -> str:
+    result = str((Path(scorefile).parent /
+                (basename + '-noinst')).with_suffix('.pdf'))
+    return result
+
+
 def bookpark_name(score: str):
     trans_table = str.maketrans('/-.', '___')
 
@@ -190,6 +196,7 @@ def get_chart_contents(basename: str, values, songs_builddir: Path, args):
             result[score] = values
             result[score]['basename'] = basename
             result[score]['score'] = score
+            result[score]['pdf'] = noinst_scorepdf(score, basename)
 
     return result
 
