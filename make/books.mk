@@ -2,6 +2,8 @@ getbookdir = $(subst ${SRCDIR}/,,$(call curdir,$(1)))
 
 scoredepsname = $(addsuffix _SCORE_DEPS,$(call varname,$(1)))
 
+pdfdepsname = $(addsuffix _PDF_DEPS,$(call varname,$(1)))
+
 bookscoresname = $(addsuffix _SCORES,$(call varname,$(1)))
 
 transposedbookscoresname = $(addsuffix _TRANSPOSED_SCORES,$(call varname,$(1)))
@@ -267,7 +269,7 @@ endef
 #   scoredepsname - Get the name of the variable to define additional score
 #                   dependencies.
 #
-# Each book's book.mk defines a variable a score's chart.mk may modify to
+# Each book's book.mk defines a v ariable a score's chart.mk may modify to
 # include itself in the book.
 define build_pdfpages_book_rule =
   # Construct a variable to hold the list of scores to include
@@ -283,6 +285,22 @@ define build_pdfpages_book_rule =
   $$(eval $$(call bookpdfname,$(2)-pdfpages) = $$(addsuffix .pdf,$(2)-pdfpages))
   $$(call debug,$$(call bookpdfname,$(2)-pdfpages) = $${$$(call bookpdfname,$(2)-pdfpages)})
 
+  # Construct a variable to hold the name of the dependency file listing the
+  # score PDFs to include in the book.
+  $$(eval $$(call pdfdepsname,$(2)-pdfpages) = $$(dir $${BUILDDIR}/$(1)/$(2).json)$$(call pdfdepsname,$(2)-pdfpages).d)
+  $$(call debug,$$(call pdfdepsname,$(2)-pdfpages) = $${$$(call pdfdepsname,$(2)-pdfpages)})
+
+  # Generate a dependency file listing the PDFs to be included in the book.
+  $$(info include $${$$(call pdfdepsname,$(2)-pdfpages)})
+  include $${$$(call pdfdepsname,$(2)-pdfpages)}
+
+  $${$$(call pdfdepsname,$(2)-pdfpages)}: \
+    ./tools/metaq.py \
+    $${BUILDDIR}/$(1)/$(2).json \
+    | $$(dir $$@) $${BUILDDIR}/$(1)/$(2)-pdfpages
+	@echo DEPFILE: $${$$(call pdfdepsname,$(2)-pdfpages)}
+	echo $${BUILDDIR}/$(1)/$(2)-pdfpages/$${$$(call bookpdfname,$(2)-pdfpages)}: $$(shell ./tools/metaq.py $${BUILDDIR}/$(1)/$(2).json --meta pdf --scores $${$(5)}) > $$@
+
   # Rule to generate the book PDF
   $${BUILDDIR}/$(1)/$(2)-pdfpages/$${$$(call bookpdfname,$(2)-pdfpages)}: \
       $${SRCDIR}/$(1)/$(3) \
@@ -290,7 +308,6 @@ define build_pdfpages_book_rule =
       $$(addprefix $${SRCDIR}/$(1)/,$(4) book.mk) \
       $$(addprefix $${SRCDIR}/,$${$$(bookscoredepsname $(2)-pdfpages)}) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk books.mk) \
-      $${$(5)} \
       $(6) \
       $${ROOTDIR}/Makefile \
       | $${BUILDDIR}/$(1) $${BUILDDIR}/$(1)/$(2)-pdfpages
