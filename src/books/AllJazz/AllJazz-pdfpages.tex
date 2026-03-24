@@ -1,0 +1,57 @@
+\documentclass[letterpaper, openany]{book}
+
+\usepackage[twoside, bindingoffset=0mm, margin=1in]{geometry}
+\usepackage{fancyhdr}
+\renewcommand\headrulewidth{0pt} % no line between document and header
+\fancyhead{} % clear header
+\fancyfoot{} % clear footer
+\fancyhead[LE,RO]{\huge\thepage} % page at left on even and right on odd pages
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fontspec}
+\usepackage{pdfpages}
+\includepdfset{pagecommand=\thispagestyle{fancy}}
+\usepackage{lilyglyphs}
+
+\titleformat{\chapter}[block]
+  {\normalfont\huge\bfseries}{\thechapter.}{1em}{\Huge}
+\titlespacing*{\chapter}{0pt}{-19pt}{0pt}
+
+\titleformat{\section}
+  {\normalfont}{}{0em}{}
+\titlespacing*{\section}{0pt}{0pt}{0pt}
+
+\cleardoublepage
+\pagenumbering{roman}
+
+\begin{document}
+
+\input{coverpage.tex}
+
+\cleardoublepage
+
+\input{introduction.tex}
+
+\input{common/about.tex}
+
+\input{common/freebook.tex}
+
+\clearpage
+
+\tableofcontents
+
+\setlength{\headheight}{25.0pt}.
+\addtolength{\topmargin}{-13.0pt}.
+
+%\setmainfont{Domestic Manners}
+\setmainfont{Fatboy Slim BLTC 2 BRK}
+
+%%\newgeometry{margin=0in}
+
+\cleardoublepage
+
+\pagenumbering{arabic}
+
+\input{AllJazz.tex}
+
+\end{document}

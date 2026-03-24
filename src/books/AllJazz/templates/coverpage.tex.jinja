@@ -1,0 +1,45 @@
+\clearpage
+
+% command to provide stretchy vertical space in proportion
+{% raw %}
+\newcommand\nbvspace[1][3]{\vspace*{\stretch{#1}}}
+{% endraw %}
+% allow some slack to avoid under/overfull boxes
+\newcommand\nbstretchyspace{\spaceskip0.5em plus 0.25em minus 0.25em}
+% To improve spacing on titlepages
+\newcommand{\nbtitlestretch}{\spaceskip0.6em}
+
+%\newfontfamily{\titlefont}{Arial} % Use the exact font name installed on the system
+
+\pagestyle{empty}
+\begin{center}
+\bfseries
+\nbvspace[1]
+\Huge
+
+{\nbtitlestretch\huge The Complete(-ish) Jazz Fake Book}
+
+\nbvspace[1]
+
+{\nbtitlestretch\huge {{englishkey}}{{latexaccidental}}{{' ' + clef.capitalize() if clef == 'bass' else ''}} Book}
+
+\nbvspace[1]
+
+{\nbtitlestretch\huge }
+
+\nbvspace[1]
+
+\small BY\\
+\Large DAVID GREENE\\[0.5em]
+
+\nbvspace[2]
+
+\normalsize
+
+PART OF THE FREEBOOK PROJECT
+
+\small https://github.com/greened/freebook.github
+
+\nbvspace[1]
+
+\end{center}
