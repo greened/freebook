@@ -520,8 +520,8 @@ define build_book_json_rule =
 
   # Rule to generate the book latex input
   $${BUILDDIR}/$(1)/$(2).json: \
-      $$(addsuffix chart.json,$$(dirname $$(subst templates/,,$${$(4)}))) \
       $${SRCDIR}/books/common/templates/book.tex.jinja \
+      $$(addsuffix chart.json,$$(dirname $$(subst templates/,,$${$(4)}))) \
       $$(addprefix $${ROOTDIR}/make/,books.mk) \
       $$(addprefix $${ROOTDIR}/make/,utils.mk) \
       $$(addprefix $${ROOTDIR}/tools/,renderbook.py) \
