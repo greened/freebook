@@ -1,5 +1,3 @@
-NAME = Ain^t-Cha_Glad
-
 SCOREDIR := $(call getscoredir,${MAKEFILE_LIST})
 
 MELODY := melody.ly

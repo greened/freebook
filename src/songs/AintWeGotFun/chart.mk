@@ -1,5 +1,3 @@
-NAME = Ain^t_We_Got_Fun
-
 SCOREDIR := $(call getscoredir,${MAKEFILE_LIST})
 
 MELODY := melody.ly
