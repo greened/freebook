@@ -1,6 +1,6 @@
 include make/utils.mk
-include make/charts.mk
 include make/books.mk
+include make/charts.mk
 
 ROOTDIR := $(call curdir,$(firstword ${MAKEFILE_LIST}))
 

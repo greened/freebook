@@ -22,28 +22,8 @@ SCORE_DEPS := ${COMMON_DEPS}
 
 CHARTNAME := AintChaGlad
 
-KEYS = c4 bf3 ef3 c5
+KEYS := c4 bf3 ef3 c5
 
-# Rules to create standalone charts
-$(eval $(call build_init_rule,${SCOREDIR}))
+BOOKS := DAVID_W_LITTLEFIELD_BOOK_D_SCORES ALL_JAZZ_SCORES
 
-$(foreach key,${KEYS},$(eval $(call build_transposed_score_rule,${SCOREDIR},${CHARTNAME},${SRCDIR}/${SCOREDIR}/templates/leadsheet-chart.ly.jinja,${key},${CHART_DEPS})))
-
-$(foreach key,${KEYS},$(eval $(call build_transposed_score_rule,${SCOREDIR},${CHARTNAME}-noinst,${SRCDIR}/${SCOREDIR}/templates/leadsheet-chart-noinst.ly.jinja,${key},${CHART_DEPS})))
-
-# Rules to include the chart in books.
-$(foreach key,${KEYS},$(eval $(call build_transposed_varincs_rule,${SCOREDIR}/${SCORE},${key},$(addprefix ${SRCDIR}/${SCOREDIR}/,${VAR_INCS}))))
-$(foreach key,${KEYS},$(eval $(call build_transposed_scoreincs_rule,${SCOREDIR}/${SCORE},${key},$(addprefix ${SCOREDIR}/,${SCORE_INCS}))))
-
-# Define variables to hold book dependencies
-SCOREDEPS_NAME = $(call scoredepsname,${SCOREDIR}/${SCORE})
-$(eval ${SCOREDEPS_NAME} = $(addprefix ${SCOREDIR}/,${SCORE_DEPS}))
-
-# Add chart to books
-DAVID_W_LITTLEFIELD_BOOK_D_SCORES := ${DAVID_W_LITTLEFIELD_BOOK_D_SCORES} ${SRCDIR}/${SCOREDIR}/${SCORE}
-
-$(info ${CHARTNAME} DAVID_W_LITTLEFIELD_BOOK_D_SCORES = ${DAVID_W_LITTLEFIELD_BOOK_D_SCORES})
-
-ALL_JAZZ_SCORES := ${ALL_JAZZ_SCORES} ${SRCDIR}/${SCOREDIR}/${SCORE}
-
-$(info ${CHARTNAME} ALL_JAZZ_SCORES = ${ALL_JAZZ_SCORES})
+$(eval $(call build_chart_in_books_rules,${SCOREDIR},${SCORE},${CHARTNAME},${KEYS},${CHART_DEPS},${VAR_INCS},${SCORE_INCS},${SCORE_DEPS},${BOOKS}))

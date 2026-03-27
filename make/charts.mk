@@ -52,3 +52,47 @@ define build_transposed_score_rule =
 	mkdir -p $$(dir $$@)
 	./tools/renderbook.py $$< -o $$@ --mode transpose --srcdir "$${SRCDIR}" --builddir "$${BUILDDIR}" --key $(4)
 endef
+
+# Generate rules to build charts and include them in books.
+#
+# Args:
+#  1 - Path below SRCDIR to the song
+#  2 - Main chart source
+#  3 - Name of the chart
+#  4 - Keys for which to produce transposed charts (e.g. c, g, ef4, fs3), with c4 being middle C,
+#      b3, the B below middle C.
+#  5 - Dependencies for producing a standalone chart
+#  6 - List of inputs that define variables to use when including the score in books
+#  7 - List of inputs that define the score to include in books
+#  8 - List of dependencies when including in a book
+#  9 - List of variable names containing charts to inlucde in each book
+#
+define build_chart_in_books_rules =
+  # Rules to create standalone charts
+  SCOREDIR := $(1)
+  SCORE := $(2)
+  CHARTNAME := $(3)
+  KEYS := $(4)
+  CHART_DEPS := $(5)
+  VAR_INCS := $(6)
+  SCORE_INCS := $(7)
+  SCORE_DEPS := $(8)
+  BOOKS := $(9)
+
+  $$(eval $$(call build_init_rule,$${SCOREDIR}))
+
+  $$(foreach key,$${KEYS},$$(eval $$(call build_transposed_score_rule,$${SCOREDIR},$${CHARTNAME},$${SRCDIR}/$${SCOREDIR}/templates/leadsheet-chart.ly.jinja,$${key},$${CHART_DEPS})))
+
+  $$(foreach key,$${KEYS},$$(eval $$(call build_transposed_score_rule,$${SCOREDIR},$${CHARTNAME}-noinst,$${SRCDIR}/$${SCOREDIR}/templates/leadsheet-chart-noinst.ly.jinja,$${key},$${CHART_DEPS})))
+
+  # Rules to include the chart in books.
+  $$(foreach key,$${KEYS},$$(eval $$(call build_transposed_varincs_rule,$${SCOREDIR}/$${SCORE},$${key},$$(addprefix $${SRCDIR}/$${SCOREDIR}/,$${VAR_INCS}))))
+  $$(foreach key,$${KEYS},$$(eval $$(call build_transposed_scoreincs_rule,$${SCOREDIR}/$${SCORE},$${key},$$(addprefix $${SCOREDIR}/,$${SCORE_INCS}))))
+
+  # Define variables to hold book dependencies
+  SCOREDEPS_NAME := $$(call scoredepsname,$${SCOREDIR}/$${SCORE})
+  $$(eval $${SCOREDEPS_NAME} := $$(addprefix $${SCOREDIR}/,$${SCORE_DEPS}))
+
+  # Add chart to books
+  $$(foreach bookvar,$${BOOKS},$$(eval $${bookvar} := $${$${bookvar}} $${SRCDIR}/$${SCOREDIR}/$${SCORE}) $$(info $${CHARTNAME} $${bookvar} = $${$${bookvar}}))
+endef
