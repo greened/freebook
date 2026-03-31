@@ -31,13 +31,13 @@ $(foreach key,${KEYS},$(eval $(call build_transposed_book_dependencies_rules,${D
 # $(foreach key,${KEYS},$(eval $(call build_transposed_lilypond_book_book_rule,${BOOKDIR},${BOOKNAME},${LYTEX},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${key},${BOOKDEPS})))
 
 # Build book with lyluatex
-$(foreach key,${KEYS},$(eval $(call build_transposed_lyluatex_book_rule,${BOOKDIR},${BOOKNAME},${LYLUA},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${key},${BOOKDEPS})))
+# $(foreach key,${KEYS},$(eval $(call build_transposed_lyluatex_book_rule,${BOOKDIR},${BOOKNAME},${LYLUA},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${key},${BOOKDEPS})))
 
 # Build book with pdfpages
 $(foreach key,${KEYS},$(eval $(call build_transposed_pdfpages_book_rule,${BOOKDIR},${BOOKNAME},${PDFPAGES},${BOOKHEADER},DAVID_W_LITTLEFIELD_BOOK_D_SCORES,${key},${BOOKDEPS})))
 
 # Common rules used by all systems
-$(foreach key,${KEYS},$(eval $(call build_transposed_book_ly_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},DAVID_W_LITTLEFIELD_BOOK_D_SCORES)))
+# $(foreach key,${KEYS},$(eval $(call build_transposed_book_ly_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},DAVID_W_LITTLEFIELD_BOOK_D_SCORES)))
 
 # Common rules used by all systems
 $(foreach key,${KEYS},$(eval $(call build_transposed_book_tex_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},DAVID_W_LITTLEFIELD_BOOK_D_SCORES)))

@@ -31,13 +31,13 @@ $(foreach key,${KEYS},$(eval $(call build_transposed_book_dependencies_rules,${A
 # $(foreach key,${KEYS},$(eval $(call build_transposed_lilypond_book_book_rule,${BOOKDIR},${BOOKNAME},${LYTEX},${BOOKHEADER},ALL_JAZZ_SCORES,${key},${BOOKDEPS})))
 
 # Build book with lyluatex
-$(foreach key,${KEYS},$(eval $(call build_transposed_lyluatex_book_rule,${BOOKDIR},${BOOKNAME},${LYLUA},${BOOKHEADER},ALL_JAZZ_SCORES,${key},${BOOKDEPS})))
+# $(foreach key,${KEYS},$(eval $(call build_transposed_lyluatex_book_rule,${BOOKDIR},${BOOKNAME},${LYLUA},${BOOKHEADER},ALL_JAZZ_SCORES,${key},${BOOKDEPS})))
 
 # Build book with pdfpages
 $(foreach key,${KEYS},$(eval $(call build_transposed_pdfpages_book_rule,${BOOKDIR},${BOOKNAME},${PDFPAGES},${BOOKHEADER},ALL_JAZZ_SCORES,${key},${BOOKDEPS})))
 
 # Common rules used by all systems
-$(foreach key,${KEYS},$(eval $(call build_transposed_book_ly_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},ALL_JAZZ_SCORES)))
+# $(foreach key,${KEYS},$(eval $(call build_transposed_book_ly_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},ALL_JAZZ_SCORES)))
 
 # Common rules used by all systems
 $(foreach key,${KEYS},$(eval $(call build_transposed_book_tex_rule,${BOOKDIR},${BOOKNAME},${BOOKHEADER},${key},ALL_JAZZ_SCORES)))
