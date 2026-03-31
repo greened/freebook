@@ -1,7 +1,6 @@
 {% for score in scores %}
   \phantomsection
-  %%\section*{}
-  %%\addcontentsline{toc}{section}{\protect\numberline{}{ {{score_metadata[score]['name']}} }}
-  \includepdf[addtotoc={1,section,1,{{score_metadata[score]['name']}},{{score_metadata[score]['basename']}}}]{ {{score_metadata[score]['pdf']}} }
-  %%\includepdf{ {{score_metadata[score]['pdf']}} }
+  %% Remove the section number from the ToC entry.
+  \addtocontents{toc}{\protect\renewcommand{\protect\numberline}[1]{}}
+  \includepdf[addtotoc={ 1,section,1,{{score_metadata[score]['name']}},{{score_metadata[score]['basename']}} }]{ {{score_metadata[score]['pdf']}} }
 {% endfor %}

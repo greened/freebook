@@ -314,7 +314,7 @@ define build_pdfpages_book_rule =
 	(\
 	  mkdir -p $$(dir $$@) && \
 	  cd $$(dir $$@) && \
-	  env TEXINPUTS='$${SRCDIR}/:$${SRCDIR}/$(1)/:$${SRCDIR}/books/:$${BUILDDIR}/:$${BUILDDIR}/$(1)/:$$(dir $$<):$$(dir $${BUILDDIR}/$(1)/$(2)-pdfpages):$$(dir $$@):' lualatex --shell-escape --interaction=nonstopmode --file-line-error --halt-on-error $$< \
+	  env TEXINPUTS='$${SRCDIR}/:$${SRCDIR}/$(1)/:$${SRCDIR}/books/:$${BUILDDIR}/:$${BUILDDIR}/$(1)/:$$(dir $$<):$$(dir $${BUILDDIR}/$(1)/$(2)-pdfpages):$$(dir $$@):' latexmk -latex=lualatex --shell-escape --interaction=nonstopmode --file-line-error --halt-on-error $$< \
 	)
 
   $${BUILDDIR}/$(1)/$(2)-pdfpages:
