@@ -17,12 +17,13 @@
   {\normalfont\huge\bfseries}{\thechapter.}{1em}{\Huge}
 \titlespacing*{\chapter}{0pt}{-19pt}{0pt}
 
-\titleformat{\section}
-  {\normalfont}{}{0em}{}
-\titlespacing*{\section}{0pt}{0pt}{0pt}
-
 \cleardoublepage
 \pagenumbering{roman}
+
+\newcommand* \cleartoleftpage {
+  \clearpage
+  \ifodd\value{page}\hbox{}\newpage\fi
+}
 
 \begin{document}
 
@@ -42,6 +43,8 @@
 
 \tableofcontents
 
+\cleartoleftpage
+
 \setlength{\headheight}{25.0pt}.
 \addtolength{\topmargin}{-13.0pt}.
 
@@ -49,8 +52,6 @@
 \setmainfont{Fatboy Slim BLTC 2 BRK}
 
 %%\newgeometry{margin=0in}
-
-\cleardoublepage
 
 \pagenumbering{arabic}
 
